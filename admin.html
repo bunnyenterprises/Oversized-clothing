@@ -213,7 +213,8 @@
   .status{font-size:12px; font-weight:600; padding:6px 12px; border-radius:999px; white-space:nowrap;}
   .status.clean{color:#3E6B3E; background:rgba(62,107,62,0.1);}
   .status.dirty{color:#9A5B12; background:rgba(194,122,29,0.14);}
-  .ed-canvas{flex:1; min-height:0; overflow:hidden; display:flex; justify-content:center; align-items:flex-start; padding:18px;}
+  .ed-canvas{flex:1; min-height:0; overflow:auto; display:flex; align-items:flex-start; padding:18px;}
+  .ed-device{margin:0 auto;}
   .ed-device{position:relative; border-radius:12px; overflow:hidden; background:#fff; box-shadow:0 24px 60px -20px rgba(20,33,61,.35); flex:none;}
   .ed-device iframe{border:0; display:block; transform-origin:0 0; background:#fff;}
   .ed-loading{position:absolute; inset:0; display:grid; place-items:center; color:var(--muted); font-size:13px; background:var(--surface);}
@@ -238,6 +239,53 @@
   .gal .g img{width:100%; height:100%; object-fit:cover; border-radius:8px;}
   .gal .g button{position:absolute; top:-6px; right:-6px; width:18px; height:18px; border-radius:50%; border:none; background:#A5453B; color:#fff; font-size:10px; cursor:pointer; line-height:1;}
   .code-area{font-family:'JetBrains Mono', monospace !important; font-size:12px !important; min-height:220px !important; white-space:pre; tab-size:2;}
+  .sel-head{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:12px 14px; border-radius:12px; background:var(--cream); border:1px solid var(--line); margin-bottom:10px;}
+  .sel-head small{display:block; font-size:10px; letter-spacing:1px; text-transform:uppercase; color:var(--muted);}
+  .sel-head b{display:block; font-size:13.5px; color:var(--navy-deep); word-break:break-word;}
+  .sel-actions{display:flex; gap:8px; margin-bottom:14px;}
+  .sel-actions .btn{flex:1;}
+  .layers{font-size:12.5px; user-select:none;}
+  .layers ul{list-style:none; margin:0; padding:0 0 0 14px;}
+  .layers > ul{padding-left:0;}
+  .lyr{display:flex; align-items:center; gap:4px; padding:4px 6px; border-radius:6px; cursor:pointer; color:var(--navy-deep);}
+  .lyr:hover{background:var(--cream);}
+  .lyr.sel{background:#2F7BF5; color:#fff;}
+  .lyr .tw{width:16px; height:16px; flex:none; display:grid; place-items:center; color:var(--muted); font-size:9px; border:none; background:none; cursor:pointer; padding:0;}
+  .lyr .tw.leaf{visibility:hidden;}
+  .lyr .eye{width:22px; height:20px; flex:none; border:none; background:none; cursor:pointer; color:var(--muted); padding:0; display:grid; place-items:center;}
+  .lyr .eye svg{width:15px; height:15px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round;}
+  .lyr.sel .eye, .lyr.sel .tw{color:#fff;}
+  .lyr .nm{flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .lyr.hid .nm{opacity:.45; text-decoration:line-through;}
+  .lyr.off .nm{opacity:.45;}
+  .zoom-sel{width:auto !important; height:34px; padding:0 8px !important; font-size:12px !important; border-radius:9px !important;}
+  .kbd{display:inline-block; min-width:18px; padding:1px 5px; border-radius:4px; border:1px solid var(--line); font-family:'JetBrains Mono'; font-size:10.5px; text-align:center;}
+
+  /* ---------- dark, Illustrator-style workspace while the Website Editor is open ---------- */
+  body.editing{--cream:#2A2A2A; --surface:#323232; --navy:#C9C9C9; --navy-deep:#F2F2F2; --muted:#9B9B9B; --line:rgba(255,255,255,.09);
+    --shadow-sm:none; --shadow-md:0 12px 32px rgba(0,0,0,.4); background:#1F1F1F; color:#F2F2F2;}
+  body.editing .tb-logo{filter:invert(1) brightness(1.8);}
+  body.editing .btn{background:#2F7BF5; box-shadow:none;}
+  body.editing .btn:hover{background:#4A8CF7; box-shadow:none;}
+  body.editing .btn.ghost{background:transparent; color:var(--navy-deep); border-color:rgba(255,255,255,.18);}
+  body.editing .btn.ghost:hover{background:#3C3C3C;}
+  body.editing .btn.danger{background:transparent; color:#FF8A80; border-color:rgba(255,138,128,.4);}
+  body.editing .subnav button.active, body.editing .seg button.active, body.editing .tb-btn.active{background:#2F7BF5; color:#fff; border-color:#2F7BF5;}
+  body.editing .sidebar .nav-btn.active{background:#3A3A3A;}
+  body.editing .sidebar .nav-btn.active:not(.has-sub){box-shadow:inset 3px 0 0 #2F7BF5;}
+  body.editing .ed-stage{background:#4B4B4B;}
+  body.editing .ed-device{box-shadow:0 20px 60px -10px rgba(0,0,0,.6); border-radius:4px;}
+  body.editing .switch{background:#555;}
+  body.editing .switch:checked{background:#2F7BF5;}
+  body.editing .mini{color:#7FB0FF;}
+  body.editing .status.clean{color:#8BD48B; background:rgba(139,212,139,.12);}
+  body.editing .status.dirty{color:#F5C26B; background:rgba(245,194,107,.14);}
+  body.editing .ed-pane > h3{font-family:'Poppins'; text-transform:none; font-size:16px; font-weight:700; letter-spacing:0;}
+  body.editing .img-prev{background:repeating-conic-gradient(#3A3A3A 0 25%, #2E2E2E 0 50%) 50%/14px 14px;}
+  body.editing input[type=color]{background:#2A2A2A;}
+  body.editing .add-grid button{background:#2A2A2A; color:#7FB0FF; border-color:#4A6FA8;}
+  body.editing .tpl{background:#2A2A2A;}
+  body.editing .ed-loading{background:#323232;}
   .auto-pill{display:inline-flex; align-items:center; gap:8px; font-size:12px; font-weight:700; color:var(--navy-deep); margin:0; text-transform:none; letter-spacing:0; cursor:pointer; padding:0 6px;}
 
   @media (max-width:1100px){
@@ -385,7 +433,10 @@
                 <button type="button" class="tb-btn" data-device="tablet" title="Tablet">Tablet</button>
                 <button type="button" class="tb-btn" data-device="mobile" title="Mobile">Mobile</button>
               </div>
-              <label class="pick-toggle" title="Click any text on the preview to jump to its field"><input type="checkbox" class="switch" id="pickToggle" checked> Click-to-edit</label>
+              <select class="zoom-sel" id="zoomSel" title="Zoom">
+                <option value="fit">Fit</option><option value="0.5">50%</option><option value="0.75">75%</option><option value="1">100%</option><option value="1.5">150%</option>
+              </select>
+              <label class="pick-toggle" title="On: click anything on the preview to select and edit it. Off: use the preview like a normal website."><input type="checkbox" class="switch" id="pickToggle" checked> Edit mode</label>
               <span class="grow"></span>
               <button type="button" class="tb-btn" id="undoBtn" onclick="undo()" title="Undo (Ctrl+Z)">↶</button>
               <button type="button" class="tb-btn" id="redoBtn" onclick="redo()" title="Redo (Ctrl+Shift+Z)">↷</button>
@@ -769,6 +820,8 @@
 
   /* editor pages — shown as the "Website Editor" dropdown in the left menu: [key, label, icon path] */
   const TABS = [
+    ['element',   'Edit by clicking', '<path d="M4 4l7 17 2.5-7.5L21 11 4 4z"/>'],
+    ['layers',    'Layers',        '<path d="m12 3 9 5-9 5-9-5 9-5z"/><path d="m3 13 9 5 9-5"/>'],
     ['templates', 'Templates',     '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>'],
     ['brand',     'Logo & Brand',  '<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/>'],
     ['colors',    'Colours',       '<circle cx="12" cy="12" r="9"/><circle cx="8" cy="10" r="1.3"/><circle cx="12" cy="7.5" r="1.3"/><circle cx="16" cy="10" r="1.3"/><path d="M12 21a3 3 0 0 1 0-6h1.5"/>'],
@@ -955,6 +1008,9 @@
   function buildPanel(){
     const logoFallback = document.querySelector('.tb-logo').src;
     const panes = {
+      element: `<div id="elPane"></div>`,
+      layers: `<h3>Layers</h3><p class="intro">Every part of the page, like layers in Illustrator. Click a layer to select it, click the eye to hide or show it on the website. <span class="kbd">V</span> select · <span class="kbd">H</span> browse · <span class="kbd">Del</span> remove · <span class="kbd">Esc</span> deselect</p><div class="layers" id="layersTree"><p class="hint">Loading…</p></div>`,
+
       templates: `<h3>Templates</h3><p class="intro">Change the whole look of your website in one click — colours, fonts, shapes and backgrounds. Your text, logo, photos and sections stay the same. You can fine-tune everything afterwards in the other tabs.</p>
         <div class="tpl-grid">${TEMPLATES.map((t, i) => {
           const c = Object.assign({}, BASE_COLORS, (t.theme && t.theme.colors) || {});
@@ -1093,6 +1149,7 @@
 
   function fillControls(){
     const body = $('edBody');
+    renderHiddenList();
     renderSectionOrder();   // may rebuild the section list, so it runs before values are filled in
     const active = document.activeElement;
     body.querySelectorAll('[data-path]').forEach(el => {
@@ -1130,6 +1187,9 @@
         el.querySelector('[data-act="remove"]').style.display = v ? '' : 'none';
         const url = el.querySelector('.img-url');
         if (url !== active) url.value = (v && !v.startsWith('data:')) ? v : '';
+      } else if (kind === 'hidebtn') {
+        el.textContent = v ? 'Show on website' : 'Remove from website';
+        el.className = v ? 'btn small' : 'btn danger';
       } else if (kind === 'gallery') {
         const list = Array.isArray(v) ? v : [];
         const sig = list.map(u => u.length + u.slice(-24)).join('|');
@@ -1217,7 +1277,9 @@
   }
   function change(path, val){
     pushHistory(path);
+    ensureElementMeta(path, val);
     setPath(draft, path, val);
+    pruneElements();
     afterChange();
   }
   function replaceDraft(next){
@@ -1227,6 +1289,7 @@
   }
   function afterChange(){
     fillControls();
+    renderLayers();
     loadCustomFonts();
     sendDraft();
     scheduleAutoPublish();
@@ -1345,6 +1408,12 @@
           break;
         }
         case 'goto': sendToFrame({ type:'myblue:scrollTo', key: act.dataset.key }); break;
+        case 'selparent': sendToFrame({ type:'myblue:selectParent' }); break;
+        case 'elhide': toggleHidden(); break;
+        case 'elreset': if (curSel) { change(`elements.${curSel.hash}`, undefined); } break;
+        case 'elrestore': change(`elements.${act.dataset.h}.hidden`, undefined); break;
+        case 'elpanel': openTab(act.dataset.panel); break;
+        case 'elcs': openTab('sections'); csOpen = act.dataset.id; fillControls(); break;
         case 'template': {
           const t = TEMPLATES[+act.dataset.i];
           const next = clone(draft);
@@ -1441,7 +1510,7 @@
     document.addEventListener('keydown', (e) => {
       if (!document.body.classList.contains('editing')) return;
       if (!(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== 'z') return;
-      if (e.target.matches('input[type=text], textarea')) return;   // keep native undo inside text boxes
+      if (e.target.matches && e.target.matches('input[type=text], textarea')) return;   // keep native undo inside text boxes
       e.preventDefault();
       e.shiftKey ? redo() : undo();
     });
@@ -1528,7 +1597,8 @@
     const W = canvas.clientWidth - 36, Hh = canvas.clientHeight - 36;
     if (W <= 0 || Hh <= 0) return;
     const devW = DEVICES[device];
-    const scale = Math.min(1, W / devW);
+    const zoom = $('zoomSel').value;
+    const scale = zoom === 'fit' ? Math.min(1, W / devW) : +zoom;
     frame.style.width = devW + 'px';
     frame.style.height = (Hh / scale) + 'px';
     frame.style.transform = `scale(${scale})`;
@@ -1545,6 +1615,7 @@
     layoutFrame();
   });
   $('pickToggle').addEventListener('change', (e) => sendToFrame({ type:'myblue:pickMode', on: e.target.checked }));
+  $('zoomSel').addEventListener('change', layoutFrame);
   window.reloadPreview = function(){
     frameReady = false;
     $('edLoading').style.display = 'grid';
@@ -1562,6 +1633,22 @@
       applyPlaceholders();
       sendToFrame({ type:'myblue:pickMode', on: $('pickToggle').checked });
       sendDraft();
+    }
+    if (d.type === 'myblue:select') {
+      curSel = d;
+      (d.chain || []).forEach(c => layerOpen.add(c));
+      buildElementPane(); renderLayers();
+      if (!document.querySelector('#subNav [data-tab="layers"].active')) openTab('element');
+      return;
+    }
+    if (d.type === 'myblue:layers') { layerTree = d.tree || []; renderLayers(); return; }
+    if (d.type === 'myblue:key') { shortcut(d.key); return; }
+    if (d.type === 'myblue:deselect') { curSel = null; buildElementPane(); renderLayers(); return; }
+    if (d.type === 'myblue:hideSel') { toggleHidden(); return; }
+    if (d.type === 'myblue:inline') {
+      if (d.key) change('text.' + d.key, d.text.trim() ? d.text : undefined);
+      else { if (!curSel || curSel.hash !== d.hash) curSel = { sel:d.sel, hash:d.hash, info:{ label:d.label } }; change(`elements.${d.hash}.text`, d.text); }
+      return;
     }
     if (d.type === 'myblue:pick') {
       if (d.cs) {
@@ -1596,6 +1683,7 @@
       editorBuilt = true;
       buildPanel();
       wirePanel();
+      buildElementPane();
       loadAllFonts();
       reloadPreview();
       openTab(TABS[0][0]);
@@ -1616,6 +1704,160 @@
     fillControls();
     applyPlaceholders();
     sendDraft();
+  }
+
+  /* ---------- visual editor: whatever is clicked in the preview ---------- */
+  let curSel = null;      // { sel, hash, info } sent by the preview
+  function ensureElementMeta(path, val){
+    if (!path.startsWith('elements.') || val === undefined || val === '' || !curSel) return;
+    const h = path.split('.')[1];
+    if (h !== curSel.hash || getPath(draft, `elements.${h}.sel`)) return;
+    setPath(draft, `elements.${h}.sel`, curSel.sel);
+    setPath(draft, `elements.${h}.label`, curSel.info.label || 'Element');
+  }
+  function pruneElements(){
+    const m = draft.elements;
+    if (!m) return;
+    for (const h in m) {
+      if (m[h].style && !Object.keys(m[h].style).length) delete m[h].style;
+      if (!Object.keys(m[h]).some(k => k !== 'sel' && k !== 'label')) delete m[h];
+    }
+    if (!Object.keys(m).length) delete draft.elements;
+  }
+  function toggleHidden(){
+    if (!curSel) return;
+    const p = `elements.${curSel.hash}.hidden`;
+    change(p, getPath(draft, p) ? undefined : true);
+  }
+  function buildElementPane(){
+    const box = $('elPane');
+    if (!box) return;
+    if (!curSel) {
+      box.innerHTML = `<h3>Edit by clicking</h3>
+        <p class="intro">Click <b>anything</b> on the website preview — a heading, button, image, menu link, tile or a whole section — to select it. Then change its text, style or image, or remove it from the website.</p>
+        <div class="ed-group"><h4>Tips</h4><p class="hint" style="line-height:1.8;">
+          • <b>Double-click</b> text to type straight onto the page<br>
+          • <b>Select parent ↑</b> picks the box around it — keep pressing to reach the whole section<br>
+          • Press <b>Delete</b> on the preview to remove the selected item<br>
+          • Removed items can be brought back from the list below<br>
+          • Turn <b>Edit mode</b> off (top bar) to click around the preview like a visitor</p></div>
+        <div id="hiddenList"></div>`;
+      hiddenSig = null;
+      fillControls();
+      return;
+    }
+    const i = curSel.info || {}, h = curSel.hash, p = `elements.${h}`, cs = i.cs || {};
+    const long = (i.text || '').length > 50;
+    let html = `<div class="sel-head"><div><small>Selected</small><b>${escAttr(i.label)}</b></div>
+        <button type="button" class="btn ghost small" data-act="selparent" title="Select the box around this">Select parent ↑</button></div>
+      <div class="sel-actions">
+        <button type="button" class="btn small" data-path="${p}.hidden" data-kind="hidebtn" data-act="elhide"></button>
+        <button type="button" class="btn ghost small" data-act="elreset">Reset style</button>
+      </div>`;
+    if (i.panel) html += `<button type="button" class="btn ghost small" style="width:100%; margin-bottom:12px;" data-act="elpanel" data-panel="${i.panel}">Open logo settings</button>`;
+    if (i.csId) html += `<button type="button" class="btn ghost small" style="width:100%; margin-bottom:12px;" data-act="elcs" data-id="${i.csId}">Edit this section's settings</button>`;
+    if (i.leaf) html += H.group('Text', i.key
+      ? H.text('text.' + i.key, 'Text', i.i18n ? 'Visitors using another language see the translation.' : 'Tip: double-click it on the page to type there.', long ? 'area' : '')
+      : H.text(p + '.text', 'Text', 'Tip: double-click it on the page to type there.', long ? 'area' : ''));
+    if (i.img) html += H.group('Image', H.image(p + '.src', 'Replace image', 'photo', '', i.src || ''));
+    if (i.link) html += H.group('Link', H.text(p + '.href', 'Where it goes', 'e.g. #shop, #about, or a full https:// address'));
+    html += H.group('Text style',
+        H.color(p + '.style.color', 'Text colour', cs.color || '#000000')
+      + H.range(p + '.style.fontSize', 'Text size', 8, 200, 1, cs.fontSize || 16, 'px')
+      + H.seg(p + '.style.fontWeight', 'Thickness', [['','Auto'],['300','Light'],['400','Normal'],['600','Medium'],['800','Bold']])
+      + H.seg(p + '.style.fontStyle', 'Slant', [['','Auto'],['normal','Upright'],['italic','Italic']])
+      + H.seg(p + '.style.textTransform', 'Letters', [['','Auto'],['none','Normal'],['uppercase','UPPER'],['capitalize','Title']])
+      + H.seg(p + '.style.textAlign', 'Align', [['','Auto'],['left','Left'],['center','Centre'],['right','Right']])
+      + H.range(p + '.style.letterSpacing', 'Letter spacing', -5, 20, 0.5, 0, 'px'));
+    html += H.group('Box style',
+        H.color(p + '.style.background', 'Background colour', cs.bg || '#FFFFFF')
+      + H.range(p + '.style.padding', 'Inner spacing', 0, 160, 1, cs.padding || 0, 'px')
+      + H.range(p + '.style.borderRadius', 'Corner roundness', 0, 100, 1, cs.radius || 0, 'px')
+      + H.range(p + '.style.borderWidth', 'Border', 0, 12, 1, 0, 'px')
+      + H.color(p + '.style.borderColor', 'Border colour', '#000000')
+      + H.range(p + '.style.opacity', 'Visibility', 0, 100, 1, 100, '%'));
+    html += '<div id="hiddenList"></div>';
+    box.innerHTML = html;
+    hiddenSig = null;
+    fillControls();
+    applyPlaceholders();
+  }
+  /* ---------- Layers panel ---------- */
+  let layerTree = [], layerOpen = new Set();
+  const EYE_ON = '<svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+  const EYE_OFF = '<svg viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.2M6.6 6.6A17 17 0 0 0 2 12s3.5 7 10 7a9.7 9.7 0 0 0 4.4-1"/></svg>';
+  function renderLayers(){
+    const box = $('layersTree');
+    if (!box || !layerTree.length) return;
+    const m = draft.elements || {};
+    const row = (n) => {
+      const hidden = !!(m[n.hash] && m[n.hash].hidden);
+      const kids = n.kids && n.kids.length;
+      const open = layerOpen.has(n.sel);
+      const isSel = curSel && curSel.sel === n.sel;
+      return `<li><div class="lyr${isSel ? ' sel' : ''}${hidden ? ' hid' : ''}${n.off && !hidden ? ' off' : ''}" data-sel="${escAttr(n.sel)}" data-h="${n.hash}" data-label="${escAttr(n.label)}">
+          <button type="button" class="eye" data-lact="eye" title="${hidden ? 'Show on website' : 'Hide from website'}">${hidden ? EYE_OFF : EYE_ON}</button>
+          <button type="button" class="tw${kids ? '' : ' leaf'}" data-lact="tw">${open ? '▼' : '▶'}</button>
+          <span class="nm" title="${escAttr(n.label)}">${escAttr(n.label)}</span></div>
+        ${kids && open ? '<ul>' + n.kids.map(row).join('') + '</ul>' : ''}</li>`;
+    };
+    box.innerHTML = '<ul>' + layerTree.map(row).join('') + '</ul>';
+  }
+  function setLayerHidden(hash, sel, label, hide){
+    pushHistory(null);
+    if (hide) { setPath(draft, `elements.${hash}.sel`, sel); setPath(draft, `elements.${hash}.label`, label); setPath(draft, `elements.${hash}.hidden`, true); }
+    else setPath(draft, `elements.${hash}.hidden`, undefined);
+    pruneElements();
+    afterChange();
+    renderLayers();
+  }
+  document.addEventListener('click', (e) => {
+    const r = e.target.closest('.lyr');
+    if (!r || !r.closest('#layersTree')) return;
+    const act = e.target.closest('[data-lact]');
+    if (act && act.dataset.lact === 'tw') {
+      layerOpen.has(r.dataset.sel) ? layerOpen.delete(r.dataset.sel) : layerOpen.add(r.dataset.sel);
+      renderLayers(); return;
+    }
+    if (act && act.dataset.lact === 'eye') {
+      const hidden = !!getPath(draft, `elements.${r.dataset.h}.hidden`);
+      setLayerHidden(r.dataset.h, r.dataset.sel, r.dataset.label, !hidden); return;
+    }
+    if (!$('pickToggle').checked) { $('pickToggle').checked = true; sendToFrame({ type:'myblue:pickMode', on:true }); }
+    sendToFrame({ type:'myblue:selectSel', sel: r.dataset.sel });
+  });
+
+  /* Illustrator-style shortcuts (also forwarded from the preview) */
+  function shortcut(k){
+    if (k === 'undo') return undo();
+    if (k === 'redo') return redo();
+    if (k === 'v' || k === 'h') {
+      const on = k === 'v';
+      $('pickToggle').checked = on;
+      sendToFrame({ type:'myblue:pickMode', on });
+    }
+  }
+  document.addEventListener('keydown', (e) => {
+    if (!document.body.classList.contains('editing') || (e.target.matches && e.target.matches('input, textarea, select')) || e.ctrlKey || e.metaKey || e.altKey) return;
+    const k = e.key.toLowerCase();
+    if (k === 'v' || k === 'h') shortcut(k);
+    if (k === 'escape') { curSel = null; sendToFrame({ type:'myblue:deselect' }); buildElementPane(); renderLayers(); }
+    if ((k === 'delete' || k === 'backspace') && curSel) { e.preventDefault(); toggleHidden(); }
+  });
+
+  let hiddenSig = null;
+  function renderHiddenList(){
+    const box = $('hiddenList');
+    if (!box) return;
+    const m = draft.elements || {};
+    const items = Object.keys(m).filter(h => m[h].hidden);
+    const sig = items.join(',');
+    if (sig === hiddenSig) return;
+    hiddenSig = sig;
+    box.innerHTML = H.group('Removed from website (' + items.length + ')', items.length
+      ? items.map(h => `<div class="sec-row"><span class="name" style="cursor:default;">${escAttr(m[h].label || 'Element')}</span>
+          <button type="button" class="btn ghost small" data-act="elrestore" data-h="${h}">Restore</button></div>`).join('')
+      : '<p class="hint">Nothing removed yet.</p>');
   }
 
   /* ---------- status, size, publish ---------- */

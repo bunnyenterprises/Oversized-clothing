@@ -564,14 +564,8 @@
   }
 
   /* ---------- dashboard-controlled ---------- */
-  .sec-hidden{display:none !important;}
+  .sec-hidden, .el-hidden{display:none !important;}
   html.no-anim *, html.no-anim *::before, html.no-anim *::after{animation-duration:.001ms !important; animation-iteration-count:1 !important;}
-  /* live-preview inside the dashboard editor: outline anything that can be clicked to edit */
-  html.edit-preview.pick-on [data-edit]:hover, html.edit-preview.pick-on [data-i18n]:hover, html.edit-preview.pick-on [data-edit-panel]:hover{
-    outline:2px dashed #2F55E4; outline-offset:3px; cursor:text; border-radius:4px;
-  }
-  html.edit-preview.pick-on [data-edit-panel]:hover{cursor:pointer;}
-  html.edit-preview.pick-on section.cs:hover{outline:2px dashed #2F55E4; outline-offset:-4px; cursor:pointer;}
 
   /* layout & type controls */
   .wrap, .nav{max-width:var(--wrap-w, 1320px);}
@@ -681,7 +675,7 @@
 </head>
 <body>
 
-<div class="util-bar">
+<div class="util-bar" id="utilBar">
   <div class="util-inner">
     <span data-i18n="utilShip">Free shipping over ₹2000</span>
     <span class="util-sep">✦</span>
@@ -745,7 +739,7 @@
   <div class="m-sheet-foot" data-edit="mSheetFoot">Cotton-linen for women. Made in India.</div>
 </div>
 
-<section class="hero">
+<section class="hero" id="hero">
   <div class="hero-watermark" data-edit="heroWatermark">myblue</div>
   <div class="wrap">
     <div class="hero-grid">
@@ -792,7 +786,7 @@ will appear here</div>
   </div>
 </section>
 
-<div class="fun-ticker" aria-hidden="true">
+<div class="fun-ticker" id="ticker" aria-hidden="true">
   <div class="fun-ticker-track" id="tickerTrack">
     <span>Effortless linen</span><span>Soft on skin</span><span>Breathes all day</span><span>Made for her</span><span>Free shipping</span><span>Made in India</span>
     <span>Effortless linen</span><span>Soft on skin</span><span>Breathes all day</span><span>Made for her</span><span>Free shipping</span><span>Made in India</span>
@@ -913,7 +907,7 @@ will appear here</div>
   </div>
 </section>
 
-<section class="closer">
+<section class="closer" id="closer">
   <div class="wrap">
     <div class="cta-band reveal" id="ctaBand">
       <h2 id="ctaHeading" data-edit="ctaHeading">Ready to shop the drop?</h2>
@@ -1262,7 +1256,7 @@ will appear here</div>
       else if (i18nKey && dict[i18nKey]) val = dict[i18nKey];
       else val = el.__def;
       if (el.dataset.editAttr) el.setAttribute(el.dataset.editAttr, val);
-      else if (el.textContent !== val) el.textContent = val;
+      else if (el.textContent !== val && !el.isContentEditable) el.textContent = val;
     });
   };
 
@@ -1625,6 +1619,7 @@ will appear here</div>
 
     if (productsLoaded) { renderGrid(); updateHeroPhotos(); }
     else updateHeroPhotos();
+    applyElementEdits(s.elements);
   }
 
   /* ---------- owner-built sections: text, banner, image+text, gallery, video, custom HTML ---------- */
@@ -1692,6 +1687,47 @@ will appear here</div>
     return ids;
   }
 
+  /* ---------- per-element edits made by clicking in the dashboard's visual editor ----------
+     settings.elements = { <hash>: { sel, label, hidden, text, src, href, style:{...} } }  */
+  const elTouched = new Map();   // element -> what we changed, so edits can be undone cleanly
+  function applyElementEdits(map){
+    elTouched.forEach((rec, el) => {
+      rec.props.forEach(p => el.style.removeProperty(p));
+      el.classList.remove('el-hidden');
+      if (rec.text !== undefined && !el.isContentEditable) el.textContent = rec.text;
+      if (rec.src !== undefined) el.setAttribute('src', rec.src);
+      if (rec.href !== undefined) el.setAttribute('href', rec.href);
+    });
+    elTouched.clear();
+    if (!map || typeof map !== 'object') return;
+    Object.values(map).forEach(e => {
+      if (!e || !e.sel) return;
+      let el = null;
+      try { el = document.querySelector(e.sel); } catch (err) { return; }
+      if (!el) return;
+      const rec = { props:new Set() };
+      if (e.hidden) el.classList.add('el-hidden');
+      if (e.text != null && !el.dataset.edit && !el.dataset.i18n && !el.children.length && !el.isContentEditable) { rec.text = el.textContent; el.textContent = e.text; }
+      if (e.src && el.tagName === 'IMG') { rec.src = el.getAttribute('src'); el.setAttribute('src', e.src); }
+      if (e.href && el.tagName === 'A') { rec.href = el.getAttribute('href'); el.setAttribute('href', safeLink(e.href)); }
+      const st = e.style || {};
+      const set = (p, v) => { el.style.setProperty(p, v, 'important'); rec.props.add(p); };
+      if (st.color) { set('color', st.color); set('-webkit-text-fill-color', st.color); }
+      if (st.background) { set('background', st.background); }
+      if (st.fontSize) set('font-size', st.fontSize + 'px');
+      if (st.fontWeight) set('font-weight', st.fontWeight);
+      if (st.fontStyle) set('font-style', st.fontStyle);
+      if (st.textTransform) set('text-transform', st.textTransform);
+      if (st.textAlign) set('text-align', st.textAlign);
+      if (st.letterSpacing != null) set('letter-spacing', st.letterSpacing + 'px');
+      if (st.padding != null) set('padding', st.padding + 'px');
+      if (st.borderRadius != null) set('border-radius', st.borderRadius + 'px');
+      if (st.borderWidth) set('border', `${st.borderWidth}px solid ${st.borderColor || 'currentColor'}`);
+      if (st.opacity != null) set('opacity', String(st.opacity / 100));
+      elTouched.set(el, rec);
+    });
+  }
+
   /* ---------- live preview inside the dashboard editor ---------- */
   const PREVIEW = new URLSearchParams(location.search).has('preview') && window.parent !== window;
   let liveSettings = null, draftSettings = null;
@@ -1699,25 +1735,179 @@ will appear here</div>
     const root = document.documentElement;
     root.classList.add('edit-preview', 'pick-on');
     const toParent = (msg) => window.parent.postMessage(msg, '*');
+
+    /* areas rebuilt by code (product grid, slideshow…) are selected as one block */
+    const DYNAMIC = '#shopGrid, #tickerTrack, #heroPhotoMain, #herMosaic, #cartItems, #qvThumbs, #sgDiagram, #sgTable';
+    const NAMES = { h1:'Heading', h2:'Heading', h3:'Heading', h4:'Heading', h5:'Heading', p:'Paragraph', a:'Link', button:'Button', img:'Image', span:'Text', b:'Text', em:'Text',
+      li:'List item', ul:'List', section:'Section', header:'Header', footer:'Footer', nav:'Menu', div:'Box', svg:'Icon', input:'Input box', form:'Form', table:'Table' };
+    const SECTION_NAMES = { hero:'Hero', secSeason:'Announcement band', secTiles:'Category tiles', herEdit:'Her Edit', secTrust:'Trust badges', shop:'Shop', about:'About',
+      closer:'Bottom banner area', contact:'Footer', siteHeader:'Header', utilBar:'Top bar', ticker:'Ticker', shopGrid:'Product grid', heroPhotoMain:'Hero photo', herMosaic:'Photo mosaic' };
+    const elementHash = (sel) => { let h = 5381; for (let i = 0; i < sel.length; i++) h = ((h << 5) + h + sel.charCodeAt(i)) | 0; return 'e' + (h >>> 0).toString(36); };
+    function cssPath(el){
+      const parts = [];
+      while (el && el.nodeType === 1 && el !== document.body && el !== document.documentElement) {
+        if (el.id) { parts.unshift('#' + CSS.escape(el.id)); return parts.join(' > '); }
+        let i = 1, s = el;
+        while ((s = s.previousElementSibling)) if (s.tagName === el.tagName) i++;
+        parts.unshift(el.tagName.toLowerCase() + ':nth-of-type(' + i + ')');
+        el = el.parentElement;
+      }
+      return 'body > ' + parts.join(' > ');
+    }
+    function selectableFrom(t){
+      if (!t || t.nodeType !== 1) return null;
+      if (t.closest('svg')) t = t.closest('svg').closest('a, button') || t.closest('svg');
+      const dyn = t.closest(DYNAMIC);
+      if (dyn) t = dyn;
+      if (t === document.body || t === root || t.closest('.ed-overlay')) return null;
+      return t;
+    }
+    const rgbToHex = (c) => {
+      const m = (c || '').match(/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?/);
+      if (!m || (m[4] !== undefined && +m[4] === 0)) return '';
+      return '#' + [m[1], m[2], m[3]].map(x => (+x).toString(16).padStart(2, '0')).join('').toUpperCase();
+    };
+    function describe(el){
+      const tag = el.tagName.toLowerCase();
+      const sec = el.id && SECTION_NAMES[el.id];
+      const txt = (el.textContent || '').trim().replace(/\s+/g, ' ');
+      const label = sec ? sec : (NAMES[tag] || 'Element') + (txt && tag !== 'section' ? ' “' + (txt.length > 28 ? txt.slice(0, 28) + '…' : txt) + '”' : '');
+      const cs = getComputedStyle(el);
+      const leaf = !el.children.length && !!txt && !['IMG','INPUT','svg'].includes(el.tagName);
+      const sel = cssPath(el);
+      const chain = [];
+      for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) chain.push(cssPath(p));
+      return {
+        sel, hash: elementHash(sel), chain,
+        info: {
+          label, tag, leaf, text: leaf ? el.textContent : '',
+          key: leaf ? (el.dataset.edit || el.dataset.i18n || null) : null, i18n: !!el.dataset.i18n,
+          img: el.tagName === 'IMG', src: el.tagName === 'IMG' ? el.getAttribute('src') : '',
+          link: el.tagName === 'A', panel: (el.closest('[data-edit-panel]') || {}).dataset ? (el.closest('[data-edit-panel]') ? el.closest('[data-edit-panel]').dataset.editPanel : null) : null,
+          csId: el.closest('section.cs') ? el.closest('section.cs').dataset.csId : null,
+          cs: { color: rgbToHex(cs.color) || '#000000', bg: rgbToHex(cs.backgroundColor) || '#FFFFFF', fontSize: Math.round(parseFloat(cs.fontSize)) || 16,
+                padding: Math.round(parseFloat(cs.paddingTop)) || 0, radius: Math.round(parseFloat(cs.borderTopLeftRadius)) || 0 }
+        }
+      };
+    }
+
+    /* hover + selection boxes */
+    const mkBox = (cls) => { const b = document.createElement('div'); b.className = 'ed-overlay ' + cls; b.innerHTML = '<span></span>'; document.body.appendChild(b); return b; };
+    const css = document.createElement('style');
+    css.textContent = `.ed-overlay{position:fixed; pointer-events:none; z-index:2147483646; display:none; box-sizing:border-box;}
+      .ed-overlay span{position:absolute; left:-2px; top:-22px; font:600 11px/1 system-ui, sans-serif; color:#fff; background:#2F55E4; padding:5px 7px; border-radius:4px 4px 0 0; white-space:nowrap;}
+      .ed-hover{outline:1.5px dashed #2F55E4;} .ed-hover span{display:none;}
+      .ed-sel{outline:2px solid #2F55E4; box-shadow:0 0 0 4px rgba(47,85,228,.18);}
+      html.edit-preview.pick-on body, html.edit-preview.pick-on a, html.edit-preview.pick-on button{cursor:default;}
+      [contenteditable="plaintext-only"], [contenteditable="true"]{outline:2px solid #F59E0B !important; cursor:text !important;}`;
+    document.head.appendChild(css);
+    const hov = mkBox('ed-hover'), selBox = mkBox('ed-sel');
+    let selected = null, selectedSel = null;
+    const place = (box, el) => {
+      if (!el || !el.isConnected) { box.style.display = 'none'; return; }
+      const r = el.getBoundingClientRect();
+      if (!r.width && !r.height) { box.style.display = 'none'; return; }
+      Object.assign(box.style, { display:'block', left:r.left + 'px', top:r.top + 'px', width:r.width + 'px', height:r.height + 'px' });
+    };
+    const refreshSel = () => { if (selectedSel) { try { selected = document.querySelector(selectedSel); } catch (e) { selected = null; } } place(selBox, selected); };
+    window.addEventListener('scroll', () => { refreshSel(); hov.style.display = 'none'; }, true);
+    window.addEventListener('resize', refreshSel);
+    function select(el){
+      if (!el) return;
+      const d = describe(el);
+      selected = el; selectedSel = d.sel;
+      selBox.querySelector('span').textContent = d.info.label;
+      place(selBox, el);
+      toParent(Object.assign({ type:'myblue:select' }, d));
+    }
+    function deselect(){ selected = null; selectedSel = null; place(selBox, null); toParent({ type:'myblue:deselect' }); }
+
+    document.addEventListener('mousemove', (e) => {
+      if (!root.classList.contains('pick-on')) { hov.style.display = 'none'; return; }
+      const el = selectableFrom(e.target);
+      if (!el || el === selected) { hov.style.display = 'none'; return; }
+      place(hov, el);
+    });
+    document.addEventListener('click', (e) => {
+      if (!root.classList.contains('pick-on')) return;
+      if (e.target.isContentEditable) return;
+      const el = selectableFrom(e.target);
+      e.preventDefault(); e.stopPropagation();
+      if (el) select(el);
+    }, true);
+    /* double-click text to type straight onto the page */
+    document.addEventListener('dblclick', (e) => {
+      if (!root.classList.contains('pick-on')) return;
+      const el = selectableFrom(e.target);
+      if (!el || el.children.length || !(el.textContent || '').trim() || el.tagName === 'INPUT') return;
+      e.preventDefault();
+      select(el);
+      const d = describe(el);
+      try { el.contentEditable = 'plaintext-only'; } catch (err) { el.contentEditable = 'true'; }
+      el.focus();
+      const sendText = () => toParent({ type:'myblue:inline', sel:d.sel, hash:d.hash, key:d.info.key, label:d.info.label, text:el.textContent });
+      el.addEventListener('input', sendText);
+      const finish = () => { el.removeAttribute('contenteditable'); el.removeEventListener('input', sendText); sendText(); refreshSel(); };
+      el.addEventListener('blur', finish, { once:true });
+      el.addEventListener('keydown', function k(ev){ if (ev.key === 'Enter' && !ev.shiftKey) { ev.preventDefault(); el.blur(); el.removeEventListener('keydown', k); } });
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.target.isContentEditable || e.target.matches('input, textarea')) return;
+      /* Illustrator-style shortcuts are handled by the dashboard */
+      const k = e.key.toLowerCase();
+      if ((e.ctrlKey || e.metaKey) && k === 'z') { e.preventDefault(); toParent({ type:'myblue:key', key: e.shiftKey ? 'redo' : 'undo' }); return; }
+      if (!e.ctrlKey && !e.metaKey && !e.altKey && (k === 'v' || k === 'h')) { toParent({ type:'myblue:key', key:k }); return; }
+      if (!root.classList.contains('pick-on') || !selected) return;
+      if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); toParent({ type:'myblue:hideSel' }); }
+      if (e.key === 'Escape') deselect();
+    });
+
+    /* Layers panel: the page as a tree of sections → boxes → text/images */
+    const LAYER_ROOTS = '#utilBar, #siteHeader, body > section, #ticker, body > footer, #waFab';
+    function layerNode(el, depth){
+      const d = describe(el);
+      const cs = getComputedStyle(el);
+      const node = { sel:d.sel, hash:d.hash, label:d.info.label, hidden: el.classList.contains('el-hidden'), off: el.classList.contains('sec-hidden') || cs.display === 'none' };
+      if (depth < 5 && !el.matches(DYNAMIC) && el.tagName !== 'svg') {
+        const kids = [...el.children].filter(c => !['SCRIPT','STYLE','BR','TEXTPATH'].includes(c.tagName) && !c.classList.contains('ed-overlay'));
+        // skip wrapper boxes that only hold one child, so the tree stays short
+        const flat = kids.length === 1 && kids[0].children.length && !kids[0].id && kids[0].tagName === 'DIV' ? [...kids[0].children] : kids;
+        if (flat.length) node.kids = flat.slice(0, 40).map(c => layerNode(c, depth + 1));
+      }
+      return node;
+    }
+    let layersTimer = null;
+    function sendLayers(){
+      clearTimeout(layersTimer);
+      layersTimer = setTimeout(() => {
+        const roots = [...document.querySelectorAll(LAYER_ROOTS)].filter(el => !el.classList.contains('ed-overlay'))
+          .sort((a, b) => a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1);
+        toParent({ type:'myblue:layers', tree: roots.map(el => layerNode(el, 0)) });
+      }, 150);
+    }
+    window.addEventListener('load', sendLayers);
+
     window.addEventListener('message', (e) => {
       if (e.source !== window.parent) return;
       const d = e.data || {};
-      if (d.type === 'myblue:draft') { draftSettings = d.settings || {}; applySettings(draftSettings); }
-      if (d.type === 'myblue:pickMode') root.classList.toggle('pick-on', !!d.on);
+      if (d.type === 'myblue:draft') { draftSettings = d.settings || {}; applySettings(draftSettings); requestAnimationFrame(refreshSel); sendLayers(); }
+      if (d.type === 'myblue:selectSel') {
+        let el = null;
+        try { el = document.querySelector(d.sel); } catch (err) {}
+        if (el) { if (el.getBoundingClientRect().height) el.scrollIntoView({ behavior:'smooth', block:'center' }); select(el); setTimeout(refreshSel, 450); }
+      }
+      if (d.type === 'myblue:pickMode') { root.classList.toggle('pick-on', !!d.on); if (!d.on) { hov.style.display = 'none'; place(selBox, null); } else refreshSel(); }
+      if (d.type === 'myblue:selectParent' && selected) {
+        let p = selected.parentElement;
+        while (p && p !== document.body && !p.getBoundingClientRect().width) p = p.parentElement;
+        if (p && p !== document.body) select(selectableFrom(p) === selected ? p.parentElement : p);
+      }
+      if (d.type === 'myblue:deselect') { selected = null; selectedSel = null; place(selBox, null); }
       if (d.type === 'myblue:scrollTo') {
         const el = d.key.startsWith('cs:') ? document.getElementById('cs-' + d.key.slice(3)) : document.querySelector(SECTION_EL[d.key] || d.key);
         if (el) el.scrollIntoView({ behavior:'smooth', block:'start' });
       }
     });
-    document.addEventListener('click', (e) => {
-      if (!root.classList.contains('pick-on')) return;
-      const cs = e.target.closest('section.cs');
-      if (cs) { e.preventDefault(); e.stopPropagation(); toParent({ type:'myblue:pick', cs: cs.dataset.csId }); return; }
-      const el = e.target.closest('[data-edit], [data-i18n], [data-edit-panel]');
-      if (!el) return;
-      e.preventDefault(); e.stopPropagation();
-      toParent({ type:'myblue:pick', key: el.dataset.edit || el.dataset.i18n, panel: el.dataset.editPanel || null });
-    }, true);
     toParent({
       type:'myblue:ready',
       defaults: Object.assign({}, window.collectTextDefaults(), JS_TEXT_DEFAULTS),
