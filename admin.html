@@ -330,8 +330,8 @@
                 <div>
                   <label>Category</label>
                   <select id="category" onchange="updateGarmentOptions()">
-                    <option value="Men's Wear">Men's Wear</option>
                     <option value="Women's Wear">Women's Wear</option>
+                    <option value="Men's Wear">Men's Wear</option>
                   </select>
                 </div>
                 <div>
@@ -1038,7 +1038,7 @@
 
       sections: `<h3>Sections</h3><p class="intro">Add your own sections, then show, hide and reorder everything. Click a name to jump to it in the preview, or ✎ to edit your own sections.</p>`
         + H.group('Collections', H.toggle('sections.women', "Women's Wear", 'Menu link, category tile, shop filter, footer link and products')
-            + H.toggle('sections.men', "Men's Wear", 'Menu link, category tile, shop filter, footer link and products'),
+            + H.toggle('sections.men', "Men's Wear", 'Off by default — your store is women-only. Switch on to sell men\'s wear again.', 'bool'),
             'Switch a whole collection off — it disappears everywhere on the website. Products are not deleted.')
         + H.group('Add a new section', `<div class="add-grid">${CS_TYPES.map(([t, l]) => `<button type="button" data-act="csadd" data-type="${t}">${l}</button>`).join('')}</div>`)
         + H.group('Page sections', `<div id="secOrderList"></div>`, 'Use the arrows to change the order.')
