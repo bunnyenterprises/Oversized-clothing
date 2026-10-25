@@ -723,7 +723,14 @@
 
   /* complete looks: one click sets colours + fonts + shapes + backgrounds (text, logo and sections are kept) */
   const TEMPLATES = [
-    { name:'myblue Original', desc:'The original airy blue look', theme:null, background:null, layout:null },
+    { name:'myblue Original', desc:'The original airy blue look', theme:null, background:null, layout:null, sections:null },
+    { name:'Zara-style Editorial', desc:'Black & white, full-screen photo, minimal uppercase type, no clutter',
+      theme:{ colors:{ bg:'#FFFFFF', bg2:'#F2F2F2', ink:'#000000', ink2:'#000000', body:'#1A1A1A', muted:'#707070', accent:'#000000', accent2:'#BDBDBD', accentSoft:'#F2F2F2',
+                headerBg:'#FFFFFF', utilBg:'#000000', tickerBg:'#000000', ctaBg:'#111111', womenTile:'#1C1C1C', menTile:'#000000', aboutBg:'#000000', footerBg:'#000000' },
+        headingFont:'Bodoni Moda', bodyFont:'Inter', headingCase:'upper', headingScale:0.9, bodySize:13, buttonShape:'square', radiusScale:0, animations:false },
+      background:null,
+      layout:{ style:'editorial', hero:'full', cardShape:'tall', width:'full' },
+      sections:{ utilBar:false, ticker:false, heroSticker:false, heroChips:false, heroRing:false, heroWatermark:false, heroStats:false, heroPill:false, season:false, trust:false, footWord:false } },
     { name:'Minimal Luxe', desc:'Monochrome, elegant serif, sharp corners',
       theme:{ colors:{ bg:'#FAFAF8', bg2:'#ECEAE6', ink:'#111111', ink2:'#222222', body:'#555555', muted:'#8F8F8F', accent:'#8C7A5B', accent2:'#D9CBB0', accentSoft:'#F1ECE3', tickerBg:'#111111', ctaBg:'#111111', womenTile:'#3A3632' },
         headingFont:'Cormorant Garamond', bodyFont:'Jost', buttonShape:'square', radiusScale:0.15, headingScale:1.1 },
@@ -1020,13 +1027,19 @@
         + H.group('Shop background', bgControls('shop'), 'Behind your products.'),
 
       layout: `<h3>Layout</h3><p class="intro">How the page is arranged.</p>`
-        + H.group('Hero (top of page)', H.seg('layout.hero', 'Arrangement', [['','Photo right'],['left','Photo left'],['center','Text only, centred']]))
+        + H.group('Design style', H.seg('layout.style', '', [['','Soft & rounded'],['editorial','Minimal editorial']]),
+            'Minimal editorial: flat and square, small uppercase menu, buttons and product names — like high-street fashion sites.')
+        + H.group('Hero (top of page)', H.seg('layout.hero', 'Arrangement', [['','Photo right'],['left','Photo left'],['full','Full-screen photo'],['center','Text only']]),
+            'Full-screen photo works best with a custom hero photo (Logo & Brand → Hero photo).')
         + H.group('Products', H.seg('layout.shopCols', 'Products per row (computer)', [['3','3'],['','4'],['5','5']])
             + H.seg('layout.cardShape', 'Photo shape', [['','Portrait'],['tall','Tall'],['square','Square'],['wide','Landscape']]))
         + H.group('Page', H.seg('layout.width', 'Page width', [['narrow','Narrow'],['','Normal'],['wide','Wide'],['full','Full screen']])
             + `<div style="margin-top:10px;">${H.toggle('layout.stickyHeader', 'Sticky header', 'Menu stays at the top while scrolling')}</div>`),
 
       sections: `<h3>Sections</h3><p class="intro">Add your own sections, then show, hide and reorder everything. Click a name to jump to it in the preview, or ✎ to edit your own sections.</p>`
+        + H.group('Collections', H.toggle('sections.women', "Women's Wear", 'Menu link, category tile, shop filter, footer link and products')
+            + H.toggle('sections.men', "Men's Wear", 'Menu link, category tile, shop filter, footer link and products'),
+            'Switch a whole collection off — it disappears everywhere on the website. Products are not deleted.')
         + H.group('Add a new section', `<div class="add-grid">${CS_TYPES.map(([t, l]) => `<button type="button" data-act="csadd" data-type="${t}">${l}</button>`).join('')}</div>`)
         + H.group('Page sections', `<div id="secOrderList"></div>`, 'Use the arrows to change the order.')
         + H.group('Show / hide elements', ELEMENTS.map(([k, l, h]) => H.toggle(`sections.${k}`, l, h)).join('')),
@@ -1343,10 +1356,8 @@
           const next = clone(draft);
           setPath(next, 'theme', t.theme ? clone(t.theme) : undefined);
           setPath(next, 'background', t.background ? clone(t.background) : undefined);
-          const lay = Object.assign({}, next.layout || {});
-          delete lay.cardShape;
-          Object.assign(lay, t.layout || {});
-          setPath(next, 'layout', Object.keys(lay).length ? lay : undefined);
+          setPath(next, 'layout', t.layout ? clone(t.layout) : undefined);
+          if (t.sections !== undefined) setPath(next, 'sections', t.sections ? clone(t.sections) : undefined);
           replaceDraft(next);
           break;
         }
