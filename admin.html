@@ -61,17 +61,27 @@
   .signout{background:none; border:none; color:var(--muted); font-size:12px; cursor:pointer; text-decoration:underline;}
 
   .shell{display:flex; min-height:calc(100vh - 61px);}
-  .sidebar{width:220px; flex-shrink:0; background:var(--surface); border-right:1px solid var(--line); padding:20px 14px; transition:width .2s;}
-  .sidebar button{
-    display:flex; align-items:center; gap:10px; width:100%; text-align:left; background:none; border:none;
-    padding:11px 14px; border-radius:var(--radius-sm); font-family:'Poppins'; font-size:13px; font-weight:600;
-    color:var(--navy); cursor:pointer; margin-bottom:4px; transition:background .15s; white-space:nowrap;
+  .sidebar{width:232px; flex-shrink:0; background:var(--surface); border-right:1px solid var(--line); padding:18px 12px; overflow-y:auto;}
+  body.editing .sidebar{height:calc(100vh - 61px); position:sticky; top:61px;}
+  .side-label{font-size:10.5px; font-weight:700; letter-spacing:1.2px; text-transform:uppercase; color:var(--muted); padding:14px 12px 6px;}
+  .side-label:first-child{padding-top:0;}
+  .sidebar .nav-btn, .sidebar .nav-link, .subnav button{
+    display:flex; align-items:center; gap:11px; width:100%; text-align:left; background:none; border:none; text-decoration:none;
+    padding:9px 12px; border-radius:8px; font-family:'Poppins'; font-size:13px; font-weight:500;
+    color:var(--navy); cursor:pointer; margin-bottom:2px; transition:background .12s, color .12s; white-space:nowrap;
   }
-  .sidebar button:hover{background:rgba(29,58,138,0.08);}
-  .sidebar button.active{background:linear-gradient(135deg, var(--clay), var(--clay-soft)); color:#fff;}
-  body.editing .sidebar{width:68px; padding:20px 10px;}
-  body.editing .sidebar .lbl{display:none;}
-  body.editing .sidebar button{justify-content:center; padding:11px 0; font-size:16px;}
+  .sidebar svg{width:18px; height:18px; flex:none; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round;}
+  .sidebar .nav-btn:hover, .sidebar .nav-link:hover, .subnav button:hover{background:var(--cream); color:var(--navy-deep);}
+  .sidebar .nav-btn.active{background:var(--cream); color:var(--navy-deep); font-weight:600;}
+  .sidebar .nav-btn.active:not(.has-sub){box-shadow:inset 3px 0 0 var(--clay);}
+  .nav-btn .chev{margin-left:auto; width:15px; height:15px; transition:transform .2s;}
+  .nav-btn.open .chev{transform:rotate(180deg);}
+  .subnav{display:none; margin:2px 0 6px 21px; padding-left:10px; border-left:1px solid var(--line);}
+  .subnav.open{display:block;}
+  .subnav button{padding:7px 10px; font-size:12.5px; gap:9px;}
+  .subnav button svg{width:15px; height:15px; opacity:.75;}
+  .subnav button.active{background:var(--navy-deep); color:#fff; font-weight:600;}
+  .subnav button.active svg{opacity:1;}
   .main{flex:1; padding:32px; max-width:920px; min-width:0;}
   body.editing .main{max-width:none; padding:0;}
   .view{display:none;}
@@ -106,7 +116,7 @@
   .stat-cards span{font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:1px;}
 
   /* ---------- Website editor ---------- */
-  .editor{display:grid; grid-template-columns:400px minmax(0,1fr); height:calc(100vh - 61px);}
+  .editor{display:grid; grid-template-columns:370px minmax(0,1fr); height:calc(100vh - 61px);}
   .ed-panel{display:flex; flex-direction:column; min-height:0; background:var(--surface); border-right:1px solid var(--line);}
   .ed-tabs{display:flex; flex-wrap:wrap; gap:6px; padding:14px; border-bottom:1px solid var(--line);}
   .ed-tab{
@@ -238,10 +248,11 @@
   }
   @media (max-width:780px){
     .shell{flex-direction:column;}
-    .sidebar, body.editing .sidebar{width:100%; display:flex; gap:6px; overflow-x:auto; border-right:none; border-bottom:1px solid var(--line); padding:10px;}
-    .sidebar button{white-space:nowrap; margin-bottom:0;}
-    body.editing .sidebar .lbl{display:inline;}
-    body.editing .sidebar button{padding:11px 14px; font-size:13px;}
+    .sidebar, body.editing .sidebar{width:100%; height:auto; position:static; display:flex; flex-wrap:wrap; gap:4px; border-right:none; border-bottom:1px solid var(--line); padding:10px;}
+    .side-label{display:none;}
+    .sidebar .nav-btn, .sidebar .nav-link{width:auto; margin-bottom:0;}
+    .subnav.open{display:flex; flex-wrap:wrap; gap:4px; width:100%; margin:4px 0 0; padding:8px 0 0; border-left:none; border-top:1px solid var(--line);}
+    .subnav button{width:auto; margin:0;}
     .main{padding:20px;}
     .stat-cards{grid-template-columns:1fr 1fr;}
   }
@@ -272,13 +283,21 @@
   </div>
 
   <div class="shell">
-    <div class="sidebar">
-      <button class="nav-btn active" data-view="products" onclick="switchView('products')" title="Products"><span>🧵</span><span class="lbl">Products</span></button>
-      <button class="nav-btn" data-view="editor" onclick="switchView('editor')" title="Website Editor"><span>🎨</span><span class="lbl">Website Editor</span></button>
-      <a href="index.html" target="_blank" style="text-decoration:none;" title="View live site">
-        <button style="width:100%;"><span>↗</span><span class="lbl">View live site</span></button>
+    <nav class="sidebar">
+      <div class="side-label">Store</div>
+      <button class="nav-btn active" data-view="products" onclick="switchView('products')">
+        <svg viewBox="0 0 24 24"><path d="M20.4 7.2 16 4l-2 2h-4L8 4 3.6 7.2l2 3.3L7 9.7V20h10V9.7l1.4.8z"/></svg><span>Products</span>
+      </button>
+      <div class="side-label">Website</div>
+      <button class="nav-btn has-sub" data-view="editor" onclick="toggleEditorMenu()">
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 9v11"/></svg><span>Website Editor</span>
+        <svg class="chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <div class="subnav" id="subNav"></div>
+      <a class="nav-link" href="index.html" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg><span>View live site</span>
       </a>
-    </div>
+    </nav>
 
     <div class="main">
 
@@ -350,7 +369,6 @@
       <div class="view" id="view-editor">
         <div class="editor">
           <aside class="ed-panel">
-            <div class="ed-tabs" id="edTabs"></div>
             <div class="ed-body" id="edBody"></div>
             <div class="ed-foot">
               <div class="meter"><span>Design storage</span><div class="bar" id="sizeBar"><i></i></div><span id="sizeText">0 KB</span></div>
@@ -364,9 +382,9 @@
           <section class="ed-stage">
             <div class="ed-toolbar">
               <div class="tb-group" id="deviceBtns">
-                <button type="button" class="tb-btn active" data-device="desktop" title="Desktop">🖥 Desktop</button>
+                <button type="button" class="tb-btn active" data-device="desktop" title="Desktop">Desktop</button>
                 <button type="button" class="tb-btn" data-device="tablet" title="Tablet">Tablet</button>
-                <button type="button" class="tb-btn" data-device="mobile" title="Mobile">📱 Mobile</button>
+                <button type="button" class="tb-btn" data-device="mobile" title="Mobile">Mobile</button>
               </div>
               <label class="pick-toggle" title="Click any text on the preview to jump to its field"><input type="checkbox" class="switch" id="pickToggle" checked> Click-to-edit</label>
               <span class="grow"></span>
@@ -452,6 +470,8 @@
     document.getElementById('view-' + name).classList.add('active');
     document.querySelector(`.nav-btn[data-view="${name}"]`).classList.add('active');
     document.body.classList.toggle('editing', name === 'editor');
+    $('subNav').classList.toggle('open', name === 'editor');
+    document.querySelector('.nav-btn.has-sub').classList.toggle('open', name === 'editor');
     if (name === 'editor') openEditor();
   };
 
@@ -742,11 +762,33 @@
       background:null, layout:{ cardShape:'square' } }
   ];
 
+  /* editor pages — shown as the "Website Editor" dropdown in the left menu: [key, label, icon path] */
   const TABS = [
-    ['templates','✨ Templates'], ['brand','🏷️ Logo'], ['colors','🎨 Colours'], ['style','🔤 Fonts'], ['background','🖼️ Backgrounds'],
-    ['layout','📐 Layout'], ['sections','🧩 Sections'], ['text','✏️ Text'], ['contact','📞 Contact & SEO'], ['code','</> Custom code']
+    ['templates', 'Templates',     '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>'],
+    ['brand',     'Logo & Brand',  '<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/>'],
+    ['colors',    'Colours',       '<circle cx="12" cy="12" r="9"/><circle cx="8" cy="10" r="1.3"/><circle cx="12" cy="7.5" r="1.3"/><circle cx="16" cy="10" r="1.3"/><path d="M12 21a3 3 0 0 1 0-6h1.5"/>'],
+    ['style',     'Typography',    '<path d="M4 7V5h16v2M9 19h6M12 5v14"/>'],
+    ['background','Backgrounds',   '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/>'],
+    ['layout',    'Layout',        '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/>'],
+    ['sections',  'Sections',      '<rect x="3" y="4" width="18" height="5" rx="1"/><rect x="3" y="12" width="18" height="8" rx="1"/>'],
+    ['text',      'Text',          '<path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/>'],
+    ['contact',   'Contact & SEO', '<path d="M4 5h16v12H8l-4 3V5z"/>'],
+    ['code',      'Custom Code',   '<path d="m8 8-4 4 4 4M16 8l4 4-4 4M14 5l-4 14"/>']
   ];
-  const CS_TYPES = [['text','📝 Text'], ['banner','🖼️ Banner'], ['imagetext','🪟 Image + text'], ['gallery','🧱 Gallery'], ['video','🎬 Video'], ['html','</> HTML code']];
+  document.getElementById('subNav').innerHTML = TABS.map(([k, l, ic]) => `<button type="button" data-tab="${k}"><svg viewBox="0 0 24 24">${ic}</svg><span>${l}</span></button>`).join('');
+  document.getElementById('subNav').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-tab]');
+    if (!b) return;
+    if (!document.body.classList.contains('editing')) switchView('editor');
+    openTab(b.dataset.tab);
+  });
+  window.toggleEditorMenu = function(){
+    if (!document.body.classList.contains('editing')) { switchView('editor'); return; }
+    const open = !document.getElementById('subNav').classList.contains('open');
+    document.getElementById('subNav').classList.toggle('open', open);
+    document.querySelector('.nav-btn.has-sub').classList.toggle('open', open);
+  };
+  const CS_TYPES = [['text','Text'], ['banner','Banner'], ['imagetext','Image + text'], ['gallery','Gallery'], ['video','Video'], ['html','HTML code']];
   const ORDERABLE = [
     ['season','Announcement band'], ['tiles','Category tiles (Women / Men)'], ['herEdit','"The Her Edit" feature'],
     ['trust','Trust badges strip'], ['shop','Shop / product grid'], ['about','About / Why us']
@@ -854,7 +896,7 @@
         <div class="color-row"><input type="color"><input type="text" class="hex" maxlength="9" spellcheck="false"></div></div>`,
     range: (path, label, min, max, step, def, unit = '') => `<div class="ctl"><div class="ctl-head"><label>${label}</label><output data-out="${path}"></output></div>
         <input type="range" data-path="${path}" data-kind="range" min="${min}" max="${max}" step="${step}" data-def="${def}" data-unit="${unit}"></div>`,
-    text: (path, label, hint, type) => `<div class="ctl"><label>${label}<span class="tr-badge" data-tr="${path}">🌐 translated</span></label>
+    text: (path, label, hint, type) => `<div class="ctl"><label>${label}<span class="tr-badge" data-tr="${path}">Translated</span></label>
         ${type === 'area' ? `<textarea data-path="${path}" data-kind="text" rows="3"></textarea>`
           : type === 'lines' ? `<textarea data-path="${path}" data-kind="lines" rows="6" placeholder="${escAttr(DEFAULT_TICKER.join('\n'))}"></textarea>`
           : `<input type="text" data-path="${path}" data-kind="text">`}
@@ -906,7 +948,6 @@
   }
 
   function buildPanel(){
-    $('edTabs').innerHTML = TABS.map(([k, l], i) => `<button type="button" class="ed-tab${i === 0 ? ' active' : ''}" data-tab="${k}">${l}</button>`).join('');
     const logoFallback = document.querySelector('.tb-logo').src;
     const panes = {
       templates: `<h3>Templates</h3><p class="intro">Change the whole look of your website in one click — colours, fonts, shapes and backgrounds. Your text, logo, photos and sections stay the same. You can fine-tune everything afterwards in the other tabs.</p>
@@ -990,7 +1031,7 @@
         + H.group('Page sections', `<div id="secOrderList"></div>`, 'Use the arrows to change the order.')
         + H.group('Show / hide elements', ELEMENTS.map(([k, l, h]) => H.toggle(`sections.${k}`, l, h)).join('')),
 
-      text: `<h3>All Text</h3><p class="intro">Every word on the website. Empty fields show the original text (in grey). Tip: click any text in the preview to jump straight to it. Fields marked 🌐 are translated for visitors who use another language — your edit shows in English.</p>
+      text: `<h3>All Text</h3><p class="intro">Every word on the website. Empty fields show the original text (in grey). Tip: click any text in the preview to jump straight to it. Fields marked “Translated” are translated for visitors who use another language — your edit shows in English.</p>
         <input type="text" class="txt-search" id="txtSearch" placeholder="Search text… e.g. shipping">`
         + TEXT_GROUPS.map(([title, fields], gi) => `<details class="tg"${gi === 2 ? ' open' : ''}><summary>${title}</summary><div class="tg-body">${
             fields.map(([k, l, h, t]) => k === '__ticker' ? H.text('ticker', l, h, 'lines') : H.text('text.' + k, l, h, t)).join('')
@@ -1120,7 +1161,7 @@
     list.innerHTML = order.map((k, i) => {
       const isCs = k.startsWith('cs:');
       const c = isCs ? draft.customSections[k.slice(3)] : null;
-      const name = isCs ? escAttr(c.heading || c.label || CS_LABEL[c.type].replace(/^\S+\s/, '') + ' section') + `<span class="tag">${CS_LABEL[c.type].replace(/^\S+\s/, '')}</span>` : labels[k];
+      const name = isCs ? escAttr(c.heading || c.label || CS_LABEL[c.type] + ' section') + `<span class="tag">${CS_LABEL[c.type]}</span>` : labels[k];
       return `<div class="sec-row" data-key="${k}">
         <button type="button" class="mv" data-act="move" data-key="${k}" data-dir="-1" ${i === 0 ? 'disabled' : ''} title="Move up">▲</button>
         <button type="button" class="mv" data-act="move" data-key="${k}" data-dir="1" ${i === order.length - 1 ? 'disabled' : ''} title="Move down">▼</button>
@@ -1210,7 +1251,6 @@
 
   function wirePanel(){
     const body = $('edBody');
-    $('edTabs').addEventListener('click', (e) => { const b = e.target.closest('[data-tab]'); if (b) openTab(b.dataset.tab); });
 
     body.addEventListener('input', (e) => {
       const wrap = e.target.closest('[data-path]');
@@ -1404,7 +1444,7 @@
 
   let fontsLoaded = false;
   function openTab(name){
-    document.querySelectorAll('.ed-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+    document.querySelectorAll('#subNav [data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
     document.querySelectorAll('.ed-pane').forEach(p => p.classList.toggle('active', p.dataset.pane === name));
     $('edBody').scrollTop = 0;
     loadAllFonts();
@@ -1553,6 +1593,7 @@
       wirePanel();
       loadAllFonts();
       reloadPreview();
+      openTab(TABS[0][0]);
       const at = $('autoToggle');
       at.checked = autoPublish;
       at.addEventListener('change', () => {
