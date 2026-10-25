@@ -26,19 +26,17 @@
   }
   textarea{resize:vertical; min-height:90px;}
   label{display:block; font-size:12px; letter-spacing:0.5px; text-transform:uppercase; color:var(--muted); margin:14px 0 6px; font-weight:600;}
-  .field-group{border:1px solid var(--line); border-radius:var(--radius); padding:20px 20px 6px; margin-bottom:22px; background:var(--cream);}
-  .field-group h4{margin:0 0 6px; font-size:15px; font-weight:800; color:var(--navy-deep);}
-  .field-group label:first-of-type{margin-top:4px;}
-  .where{display:block; font-size:11px; text-transform:none; letter-spacing:0; font-weight:400; color:var(--muted); margin-top:3px; font-style:italic;}
   label:first-child{margin-top:0;}
   .btn{
     background:linear-gradient(135deg, var(--clay), var(--clay-soft)); color:#fff; border:none;
     padding:12px 22px; font-size:13px; font-weight:600; cursor:pointer; border-radius:var(--radius-pill);
-    transition:transform .15s, box-shadow .15s; box-shadow:0 8px 22px rgba(29,58,138,0.3);
+    transition:transform .15s, box-shadow .15s; box-shadow:0 8px 22px rgba(29,58,138,0.3); font-family:'Poppins';
   }
   .btn:hover{transform:translateY(-2px); box-shadow:0 14px 30px rgba(29,58,138,0.4);}
+  .btn:disabled{opacity:.45; cursor:not-allowed; transform:none; box-shadow:none;}
   .btn.ghost{background:transparent; color:var(--navy-deep); border:1px solid var(--line); box-shadow:none;}
-  .btn.ghost:hover{background:var(--surface); transform:none;}
+  .btn.ghost:hover{background:var(--cream); transform:none;}
+  .btn.small{padding:8px 14px; font-size:12px;}
   .btn.danger{background:transparent; color:#A5453B; border:1px solid rgba(165,69,59,0.3); box-shadow:none; padding:8px 14px; font-size:12px;}
   .btn.danger:hover{background:rgba(165,69,59,0.08); transform:none;}
   .msg{margin-top:14px; font-size:13px; display:none; padding:10px 14px; border-radius:var(--radius-sm);}
@@ -54,7 +52,7 @@
   /* ---------- Dashboard shell ---------- */
   #dashboard{display:none;}
   .topbar{
-    display:flex; align-items:center; justify-content:space-between; padding:14px 24px;
+    display:flex; align-items:center; justify-content:space-between; padding:14px 24px; height:61px;
     background:var(--surface); border-bottom:1px solid var(--line); position:sticky; top:0; z-index:20;
   }
   .topbar-brand{display:flex; align-items:center; gap:10px; font-family:'Anton'; text-transform:uppercase; font-size:16px; letter-spacing:0.5px;}
@@ -64,15 +62,19 @@
   .signout{background:none; border:none; color:var(--muted); font-size:12px; cursor:pointer; text-decoration:underline;}
 
   .shell{display:flex; min-height:calc(100vh - 61px);}
-  .sidebar{width:220px; flex-shrink:0; background:var(--surface); border-right:1px solid var(--line); padding:20px 14px;}
+  .sidebar{width:220px; flex-shrink:0; background:var(--surface); border-right:1px solid var(--line); padding:20px 14px; transition:width .2s;}
   .sidebar button{
     display:flex; align-items:center; gap:10px; width:100%; text-align:left; background:none; border:none;
     padding:11px 14px; border-radius:var(--radius-sm); font-family:'Poppins'; font-size:13px; font-weight:600;
-    color:var(--navy); cursor:pointer; margin-bottom:4px; transition:background .15s;
+    color:var(--navy); cursor:pointer; margin-bottom:4px; transition:background .15s; white-space:nowrap;
   }
   .sidebar button:hover{background:rgba(29,58,138,0.08);}
   .sidebar button.active{background:linear-gradient(135deg, var(--clay), var(--clay-soft)); color:#fff;}
-  .main{flex:1; padding:32px; max-width:920px;}
+  body.editing .sidebar{width:68px; padding:20px 10px;}
+  body.editing .sidebar .lbl{display:none;}
+  body.editing .sidebar button{justify-content:center; padding:11px 0; font-size:16px;}
+  .main{flex:1; padding:32px; max-width:920px; min-width:0;}
+  body.editing .main{max-width:none; padding:0;}
   .view{display:none;}
   .view.active{display:block;}
   .view-head{display:flex; align-items:center; justify-content:space-between; margin-bottom:24px; flex-wrap:wrap; gap:12px;}
@@ -82,14 +84,6 @@
   .card{background:var(--surface); border-radius:var(--radius); padding:26px; box-shadow:var(--shadow-sm); margin-bottom:20px;}
   .form-row{display:flex; gap:12px;}
   .form-row > div{flex:1;}
-  .color-grid{display:grid; grid-template-columns:1fr 1fr; gap:18px 24px;}
-  .color-field label{margin-top:0;}
-  .color-field input[type=color]{
-    width:100%; height:52px; border:1px solid var(--line); border-radius:var(--radius-sm);
-    background:var(--surface); cursor:pointer; padding:5px;
-  }
-  .btn.ghost{background:transparent; color:var(--navy-deep); border:1px solid var(--line); box-shadow:none;}
-  @media (max-width:640px){ .color-grid{grid-template-columns:1fr;} }
 
   .dropzone{
     border:1.5px dashed var(--line); border-radius:var(--radius); padding:26px 16px; text-align:center;
@@ -97,7 +91,6 @@
   }
   .dropzone:hover{border-color:var(--clay); background:rgba(29,58,138,0.05);}
   .dropzone input{display:none;}
-  #previewImg{max-height:160px; margin:14px auto 0; display:none; border-radius:10px;}
 
   .product-table{width:100%; border-collapse:collapse;}
   .product-table td{padding:12px 8px; border-bottom:1px solid var(--line); font-size:13px; vertical-align:middle;}
@@ -113,10 +106,121 @@
   .stat-cards b{display:block; font-family:'Anton'; font-size:30px;}
   .stat-cards span{font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:1px;}
 
+  /* ---------- Website editor ---------- */
+  .editor{display:grid; grid-template-columns:400px minmax(0,1fr); height:calc(100vh - 61px);}
+  .ed-panel{display:flex; flex-direction:column; min-height:0; background:var(--surface); border-right:1px solid var(--line);}
+  .ed-tabs{display:flex; flex-wrap:wrap; gap:6px; padding:14px; border-bottom:1px solid var(--line);}
+  .ed-tab{
+    border:1px solid var(--line); background:var(--surface); color:var(--navy); font-family:'Poppins'; font-size:12px; font-weight:600;
+    padding:7px 12px; border-radius:999px; cursor:pointer; transition:background .15s, color .15s;
+  }
+  .ed-tab:hover{background:var(--cream);}
+  .ed-tab.active{background:var(--navy-deep); color:#fff; border-color:var(--navy-deep);}
+  .ed-body{flex:1; overflow-y:auto; padding:18px 18px 48px;}
+  .ed-pane{display:none;}
+  .ed-pane.active{display:block;}
+  .ed-pane > h3{font-family:'Anton'; text-transform:uppercase; font-size:20px; margin:0 0 4px; letter-spacing:.3px;}
+  .ed-pane > .intro{color:var(--muted); font-size:12.5px; margin:0 0 16px; line-height:1.5;}
+  .ed-group{border:1px solid var(--line); border-radius:var(--radius); padding:16px; margin-bottom:14px; background:var(--cream);}
+  .ed-group > h4{margin:0 0 4px; font-size:14px; font-weight:700;}
+  .ed-group > .hint{margin-bottom:10px;}
+  .hint{font-size:11.5px; color:var(--muted); margin:2px 0 0; line-height:1.45; text-transform:none; letter-spacing:0; font-weight:400;}
+  .ctl{margin-top:12px;}
+  .ctl:first-of-type{margin-top:6px;}
+  .ctl label{margin:0 0 6px;}
+  .ctl-head{display:flex; align-items:center; justify-content:space-between; gap:8px;}
+  .ctl-head label{margin:0;}
+  .ctl-head output{font-family:'JetBrains Mono'; font-size:11.5px; color:var(--navy);}
+  .ctl input[type=text], .ctl textarea, .ctl select{padding:9px 11px; font-size:13px;}
+  .ctl textarea{min-height:64px;}
+  .ctl input[type=range]{width:100%; accent-color:var(--clay);}
+  .mini{background:none; border:none; color:var(--clay-soft); font-size:11px; font-weight:600; cursor:pointer; padding:2px 4px; font-family:'Poppins';}
+  .mini:hover{text-decoration:underline;}
+  .color-ctl .reset{visibility:hidden;}
+  .color-ctl.custom .reset{visibility:visible;}
+  .color-row{display:flex; gap:8px; margin-top:6px;}
+  .color-row input[type=color]{width:46px; height:38px; flex:none; border:1px solid var(--line); border-radius:8px; padding:3px; background:var(--surface); cursor:pointer;}
+  .color-row .hex{font-family:'JetBrains Mono'; font-size:12.5px !important;}
+  .color-ctl.custom input[type=color]{box-shadow:0 0 0 2px var(--clay-soft);}
+  .seg{display:flex; flex-wrap:wrap; gap:4px; background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:4px;}
+  .seg button{flex:1; min-width:60px; border:none; background:none; padding:7px 8px; border-radius:7px; font-family:'Poppins'; font-size:12px; font-weight:600; color:var(--navy); cursor:pointer;}
+  .seg button.active{background:var(--navy-deep); color:#fff;}
+  .toggle-row{display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 0; border-top:1px solid var(--line); margin:0; text-transform:none; letter-spacing:0; cursor:pointer;}
+  .toggle-row:first-of-type{border-top:none;}
+  .toggle-row b{display:block; font-size:13px; color:var(--navy-deep); font-weight:600;}
+  .toggle-row small{display:block; font-size:11.5px; color:var(--muted); font-weight:400;}
+  .switch{appearance:none; -webkit-appearance:none; width:40px; height:23px; flex:none; border-radius:999px; background:#C9CFDC; position:relative; cursor:pointer; transition:background .2s; margin:0;}
+  .switch::after{content:""; position:absolute; top:3px; left:3px; width:17px; height:17px; border-radius:50%; background:#fff; transition:transform .2s; box-shadow:0 1px 3px rgba(0,0,0,.2);}
+  .switch:checked{background:var(--clay-soft);}
+  .switch:checked::after{transform:translateX(17px);}
+  .img-row{display:flex; gap:12px; align-items:center;}
+  .img-prev{width:96px; height:72px; flex:none; border-radius:10px; border:1px solid var(--line); display:grid; place-items:center; overflow:hidden;
+    background:repeating-conic-gradient(#E6E9F1 0 25%, #fff 0 50%) 50%/14px 14px;}
+  .img-prev img{max-width:100%; max-height:100%; object-fit:contain;}
+  .img-prev .none{font-size:11px; color:var(--muted);}
+  .img-btns{display:flex; flex-direction:column; gap:6px;}
+  .presets{display:grid; grid-template-columns:repeat(2,1fr); gap:8px;}
+  .preset{border:1px solid var(--line); background:var(--surface); border-radius:12px; padding:10px; cursor:pointer; text-align:left; font-family:'Poppins'; font-size:12px; font-weight:600; color:var(--navy-deep); transition:transform .15s, box-shadow .15s;}
+  .preset:hover{transform:translateY(-2px); box-shadow:var(--shadow-sm);}
+  .preset .sw{display:flex; height:22px; border-radius:6px; overflow:hidden; margin-bottom:7px;}
+  .preset .sw span{flex:1;}
+  .bg-preset .sw{height:44px;}
+  .font-preview{margin-top:10px; padding:14px; background:var(--surface); border-radius:10px; border:1px solid var(--line);}
+  .font-preview .fp-h{font-size:30px; line-height:1.05;}
+  .font-preview .fp-b{font-size:13px; color:var(--navy); margin-top:6px;}
+  .sec-row{display:flex; align-items:center; gap:8px; padding:9px 0; border-top:1px solid var(--line);}
+  .sec-row:first-child{border-top:none;}
+  .sec-row .name{flex:1; font-size:13px; font-weight:600; cursor:pointer;}
+  .sec-row .name:hover{color:var(--clay-soft);}
+  .sec-row.off .name{color:var(--muted); text-decoration:line-through;}
+  .mv{width:28px; height:28px; border-radius:8px; border:1px solid var(--line); background:var(--surface); cursor:pointer; font-size:12px; color:var(--navy);}
+  .mv:disabled{opacity:.3; cursor:default;}
+  .txt-search{margin-bottom:12px;}
+  details.tg{border:1px solid var(--line); border-radius:var(--radius); background:var(--cream); margin-bottom:10px;}
+  details.tg > summary{padding:13px 16px; font-size:13.5px; font-weight:700; cursor:pointer; list-style:none; display:flex; justify-content:space-between; align-items:center;}
+  details.tg > summary::after{content:"+"; font-size:18px; color:var(--muted); font-weight:400;}
+  details.tg[open] > summary::after{content:"–";}
+  details.tg > .tg-body{padding:0 16px 14px;}
+  .tr-badge{display:none; font-size:10px; font-weight:600; color:var(--clay-soft); text-transform:none; letter-spacing:0; margin-left:6px;}
+  .tr-badge.on{display:inline;}
+  .flash{animation:flash 1.6s ease;}
+  @keyframes flash{0%,40%{box-shadow:0 0 0 3px rgba(63,95,196,.55); border-color:var(--clay-soft);} 100%{box-shadow:none;}}
+  .ed-foot{border-top:1px solid var(--line); padding:10px 14px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:11.5px; color:var(--muted);}
+  .ed-foot .meter{flex:1 1 100%; display:flex; align-items:center; gap:8px;}
+  .ed-foot .bar{flex:1; height:5px; border-radius:5px; background:var(--cream); overflow:hidden;}
+  .ed-foot .bar i{display:block; height:100%; background:var(--clay-soft); width:0;}
+  .ed-foot .bar.warn i{background:#C27A1D;}
+  .ed-foot .bar.over i{background:#A5453B;}
+
+  .ed-stage{display:flex; flex-direction:column; min-width:0; min-height:0; background:#D8DDE9;}
+  .ed-toolbar{display:flex; align-items:center; gap:8px; padding:10px 14px; background:var(--surface); border-bottom:1px solid var(--line); flex-wrap:wrap;}
+  .ed-toolbar .grow{flex:1;}
+  .tb-btn{border:1px solid var(--line); background:var(--surface); border-radius:9px; height:34px; min-width:34px; padding:0 10px; cursor:pointer; font-family:'Poppins'; font-size:12px; font-weight:600; color:var(--navy); display:inline-flex; align-items:center; gap:6px;}
+  .tb-btn:hover{background:var(--cream);}
+  .tb-btn.active{background:var(--navy-deep); color:#fff; border-color:var(--navy-deep);}
+  .tb-btn:disabled{opacity:.35; cursor:default;}
+  .tb-group{display:inline-flex; gap:4px;}
+  .pick-toggle{display:inline-flex; align-items:center; gap:8px; font-size:12px; font-weight:600; color:var(--navy); margin:0; text-transform:none; letter-spacing:0; cursor:pointer;}
+  .status{font-size:12px; font-weight:600; padding:6px 12px; border-radius:999px; white-space:nowrap;}
+  .status.clean{color:#3E6B3E; background:rgba(62,107,62,0.1);}
+  .status.dirty{color:#9A5B12; background:rgba(194,122,29,0.14);}
+  .ed-canvas{flex:1; min-height:0; overflow:hidden; display:flex; justify-content:center; align-items:flex-start; padding:18px;}
+  .ed-device{position:relative; border-radius:12px; overflow:hidden; background:#fff; box-shadow:0 24px 60px -20px rgba(20,33,61,.35); flex:none;}
+  .ed-device iframe{border:0; display:block; transform-origin:0 0; background:#fff;}
+  .ed-loading{position:absolute; inset:0; display:grid; place-items:center; color:var(--muted); font-size:13px; background:var(--surface);}
+
+  @media (max-width:1100px){
+    .editor{grid-template-columns:1fr; height:auto;}
+    .ed-panel{border-right:none; border-bottom:1px solid var(--line);}
+    .ed-body{max-height:60vh;}
+    .ed-stage{height:80vh;}
+  }
   @media (max-width:780px){
     .shell{flex-direction:column;}
-    .sidebar{width:100%; display:flex; gap:6px; overflow-x:auto; border-right:none; border-bottom:1px solid var(--line);}
+    .sidebar, body.editing .sidebar{width:100%; display:flex; gap:6px; overflow-x:auto; border-right:none; border-bottom:1px solid var(--line); padding:10px;}
     .sidebar button{white-space:nowrap; margin-bottom:0;}
+    body.editing .sidebar .lbl{display:inline;}
+    body.editing .sidebar button{padding:11px 14px; font-size:13px;}
     .main{padding:20px;}
     .stat-cards{grid-template-columns:1fr 1fr;}
   }
@@ -148,10 +252,10 @@
 
   <div class="shell">
     <div class="sidebar">
-      <button class="nav-btn active" data-view="products" onclick="switchView('products')">🧵 Products</button>
-      <button class="nav-btn" data-view="content" onclick="switchView('content')">✎ Site Text</button>
-      <a href="index.html" target="_blank" style="text-decoration:none;">
-        <button style="width:100%;">↗ View live site</button>
+      <button class="nav-btn active" data-view="products" onclick="switchView('products')" title="Products"><span>🧵</span><span class="lbl">Products</span></button>
+      <button class="nav-btn" data-view="editor" onclick="switchView('editor')" title="Website Editor"><span>🎨</span><span class="lbl">Website Editor</span></button>
+      <a href="index.html" target="_blank" style="text-decoration:none;" title="View live site">
+        <button style="width:100%;"><span>↗</span><span class="lbl">View live site</span></button>
       </a>
     </div>
 
@@ -161,8 +265,8 @@
       <div class="view active" id="view-products">
         <div class="stat-cards">
           <div class="card"><b id="statCount">0</b><span>Live products</span></div>
-          <div class="card"><b id="statHoodies">0</b><span>Hoodies</span></div>
-          <div class="card"><b id="statTees">0</b><span>Tees</span></div>
+          <div class="card"><b id="statWomen">0</b><span>Women's Wear</span></div>
+          <div class="card"><b id="statMen">0</b><span>Men's Wear</span></div>
         </div>
 
         <div class="view-head">
@@ -221,65 +325,44 @@
         </div>
       </div>
 
-      <!-- SITE TEXT VIEW -->
-      <div class="view" id="view-content">
-        <div class="view-head">
-          <div><h2>Site Text</h2><p>Edit every text on your homepage. Changes go live instantly. Each field tells you exactly where it shows up.</p></div>
-        </div>
-        <div class="card">
-          <form id="contentForm" onsubmit="return saveContent(event)">
-
-            <div class="field-group">
-              <h4>🏠 Top of the page (Hero)</h4>
-              <label>Small badge above the heading<span class="where">Shows here: the little rounded pill at the very top, e.g. "New drop live now"</span></label>
-              <input type="text" id="pillTagText" placeholder="New drop live now">
-              <label>Main heading — line 1<span class="where">Shows here: the big first line of text, e.g. "Made big,"</span></label>
-              <input type="text" id="heroTitle1" placeholder="Made big,">
-              <label>Main heading — line 2 (colored)<span class="where">Shows here: the second line, shown in your brand color, e.g. "on purpose."</span></label>
-              <input type="text" id="heroTitle2" placeholder="on purpose.">
-              <label>Subtitle paragraph<span class="where">Shows here: the sentence just under the big heading</span></label>
-              <textarea id="heroSubtitle" placeholder="Drop-shoulder fits, cut for real bodies…"></textarea>
+      <!-- WEBSITE EDITOR VIEW -->
+      <div class="view" id="view-editor">
+        <div class="editor">
+          <aside class="ed-panel">
+            <div class="ed-tabs" id="edTabs"></div>
+            <div class="ed-body" id="edBody"></div>
+            <div class="ed-foot">
+              <div class="meter"><span>Design storage</span><div class="bar" id="sizeBar"><i></i></div><span id="sizeText">0 KB</span></div>
+              <button type="button" class="mini" onclick="downloadBackup()">⬇ Download backup</button>
+              <button type="button" class="mini" onclick="document.getElementById('restoreInput').click()">⬆ Restore backup</button>
+              <button type="button" class="mini" style="color:#A5453B;" onclick="resetEverything()">Reset to original design</button>
+              <input type="file" id="restoreInput" accept="application/json,.json" hidden>
             </div>
+          </aside>
 
-            <div class="field-group">
-              <h4>🛍️ Shop Section</h4>
-              <label>Section heading<span class="where">Shows here: the bold heading above your products, e.g. "Current Collection"</span></label>
-              <input type="text" id="shopHeading" placeholder="Current Collection">
-              <label>Section description<span class="where">Shows here: the small line under that heading</span></label>
-              <input type="text" id="shopDesc" placeholder="Picked and cut by hand. Restocked as it sells.">
+          <section class="ed-stage">
+            <div class="ed-toolbar">
+              <div class="tb-group" id="deviceBtns">
+                <button type="button" class="tb-btn active" data-device="desktop" title="Desktop">🖥 Desktop</button>
+                <button type="button" class="tb-btn" data-device="tablet" title="Tablet">Tablet</button>
+                <button type="button" class="tb-btn" data-device="mobile" title="Mobile">📱 Mobile</button>
+              </div>
+              <label class="pick-toggle" title="Click any text on the preview to jump to its field"><input type="checkbox" class="switch" id="pickToggle" checked> Click-to-edit</label>
+              <span class="grow"></span>
+              <button type="button" class="tb-btn" id="undoBtn" onclick="undo()" title="Undo (Ctrl+Z)">↶</button>
+              <button type="button" class="tb-btn" id="redoBtn" onclick="redo()" title="Redo (Ctrl+Shift+Z)">↷</button>
+              <button type="button" class="tb-btn" onclick="reloadPreview()" title="Reload preview">⟳</button>
+              <span class="status clean" id="edStatus">✓ Published</span>
+              <button type="button" class="btn ghost small" id="discardBtn" onclick="discardChanges()" disabled>Discard</button>
+              <button type="button" class="btn small" id="publishBtn" onclick="publishChanges()" disabled>Publish changes</button>
             </div>
-
-            <div class="field-group">
-              <h4>💬 About Section</h4>
-              <label>Section heading<span class="where">Shows here: the bold heading in the "About" section further down the page</span></label>
-              <input type="text" id="aboutHeading" placeholder="Built For Real Bodies">
-              <label>About paragraph<span class="where">Shows here: the paragraph just under that About heading</span></label>
-              <textarea id="aboutText" placeholder="Breathable cotton-linen basics…"></textarea>
+            <div class="ed-canvas" id="edCanvas">
+              <div class="ed-device" id="edDevice">
+                <iframe id="previewFrame" title="Website preview"></iframe>
+                <div class="ed-loading" id="edLoading">Loading preview…</div>
+              </div>
             </div>
-
-            <div class="field-group">
-              <h4>📣 Bottom Banner (before footer)</h4>
-              <label>Banner heading<span class="where">Shows here: the bold line in the colored banner near the bottom of the page</span></label>
-              <input type="text" id="ctaHeading" placeholder="Ready to size up?">
-              <label>Banner text<span class="where">Shows here: the small line under that banner heading</span></label>
-              <input type="text" id="ctaDesc" placeholder="Find your fit in 10 seconds, then shop the current drop.">
-            </div>
-
-            <div class="field-group">
-              <h4>📞 Footer &amp; Contact</h4>
-              <label>Footer tagline<span class="where">Shows here: the short line next to your logo at the very bottom of the page</span></label>
-              <input type="text" id="footTagline" placeholder="Cotton-linen for men &amp; women.">
-              <label>Contact email<span class="where">Shows here: the "Contact" column in the footer</span></label>
-              <input type="text" id="contactEmail" placeholder="hello@myblue.com">
-              <label>Contact phone number<span class="where">Shows here: below the email in the footer, as a tap-to-call link</span></label>
-              <input type="text" id="contactPhone" placeholder="+91 98765 43210">
-              <label>WhatsApp number for orders<span class="where">Not shown as text — used behind the scenes for the "Order on WhatsApp" buttons</span></label>
-              <input type="text" id="whatsappNumber" placeholder="+91 98765 43210">
-            </div>
-
-            <button type="submit" class="btn" style="margin-top:20px;">Save all text</button>
-            <p class="msg" id="contentMsg"></p>
-          </form>
+          </section>
         </div>
       </div>
 
@@ -346,6 +429,8 @@
     document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
     document.getElementById('view-' + name).classList.add('active');
     document.querySelector(`.nav-btn[data-view="${name}"]`).classList.add('active');
+    document.body.classList.toggle('editing', name === 'editor');
+    if (name === 'editor') openEditor();
   };
 
   /* ---------- image handling (up to 4 photos) ---------- */
@@ -510,18 +595,17 @@
     onSnapshot(q, (snap) => {
       const body = document.getElementById('productTableBody');
       document.getElementById('statCount').textContent = snap.size;
-      let hoodies = 0, tees = 0;
+      let women = 0, men = 0;
       if (snap.empty) {
         body.innerHTML = '<tr><td class="empty-row" colspan="3">No products yet — add your first one above.</td></tr>';
-        document.getElementById('statHoodies').textContent = 0;
-        document.getElementById('statTees').textContent = 0;
+        document.getElementById('statWomen').textContent = 0;
+        document.getElementById('statMen').textContent = 0;
         return;
       }
       body.innerHTML = '';
       snap.forEach(d => {
         const p = d.data();
-        if ((p.meta||'').toLowerCase().includes('hoodie')) hoodies++;
-        if ((p.meta||'').toLowerCase().includes('tee')) tees++;
+        if (p.category === "Women's Wear") women++; else men++;
         const tr = document.createElement('tr');
         tr.innerHTML = `
           <td style="width:44px;"><img src="${p.image||''}"></td>
@@ -536,34 +620,707 @@
         tr.querySelector('.danger').onclick = () => window.removeProduct(d.id, p.name || 'this item');
         body.appendChild(tr);
       });
-      document.getElementById('statHoodies').textContent = hoodies;
-      document.getElementById('statTees').textContent = tees;
+      document.getElementById('statWomen').textContent = women;
+      document.getElementById('statMen').textContent = men;
     });
   }
 
-  /* ---------- site text ---------- */
-  const TEXT_FIELDS = ['pillTagText','heroTitle1','heroTitle2','heroSubtitle',
-    'shopHeading','shopDesc','aboutHeading','aboutText','ctaHeading','ctaDesc','footTagline','contactEmail','contactPhone','whatsappNumber'];
+  /* =====================================================================
+     WEBSITE EDITOR
+     The whole site design lives in Firestore settings/site (see applySettings in index.html).
+     `draft` is edited here and streamed to the preview iframe; Publish writes it to Firestore.
+     ===================================================================== */
+  const SITE_DOC = doc(db, "settings", "site");
+  const LEGACY_TEXT = ['pillTagText','heroTitle1','heroTitle2','heroSubtitle','shopHeading','shopDesc','aboutHeading','aboutText','ctaHeading','ctaDesc','footTagline'];
+  const DOC_LIMIT = 1000000;   // Firestore documents max out at ~1 MB
+  const BASE_COLORS = {
+    bg:'#F4F6FB', bg2:'#E5EBF7', ink:'#0B1430', ink2:'#1A2547', body:'#4B5470', muted:'#8A90A3',
+    accent:'#2F55E4', accent2:'#8FA8FF', accentSoft:'#E4EAFF'
+  };
+  const DEFAULT_TICKER = ['Effortless linen','Soft on skin','Breathes all day','Made for her','Free shipping','Made in India'];
+  const FONT_SPECS = {
+    'Instrument Serif':'Instrument+Serif:ital@0;1', 'Playfair Display':'Playfair+Display:ital,wght@0,400;0,600;1,400',
+    'DM Serif Display':'DM+Serif+Display:ital@0;1', 'Cormorant Garamond':'Cormorant+Garamond:ital,wght@0,500;0,600;1,500',
+    'Fraunces':'Fraunces:ital,wght@0,400;0,600;1,400', 'Libre Baskerville':'Libre+Baskerville:ital@0;1',
+    'Bodoni Moda':'Bodoni+Moda:ital@0;1', 'Abril Fatface':'Abril+Fatface', 'Anton':'Anton', 'Bebas Neue':'Bebas+Neue', 'Syne':'Syne:wght@400;600;700',
+    'Manrope':'Manrope:wght@400;500;600;700;800', 'Inter':'Inter:wght@400;500;600;700;800', 'Poppins':'Poppins:wght@400;500;600;700;800',
+    'DM Sans':'DM+Sans:wght@400;500;600;700;800', 'Montserrat':'Montserrat:wght@400;500;600;700;800', 'Lato':'Lato:wght@400;700;900',
+    'Nunito':'Nunito:wght@400;500;600;700;800', 'Work Sans':'Work+Sans:wght@400;500;600;700;800', 'Outfit':'Outfit:wght@400;500;600;700;800',
+    'Jost':'Jost:wght@400;500;600;700;800', 'Mukta':'Mukta:wght@400;500;600;700;800'
+  };
+  const HEADING_FONTS = ['Instrument Serif','Playfair Display','DM Serif Display','Cormorant Garamond','Fraunces','Libre Baskerville','Bodoni Moda','Abril Fatface','Anton','Bebas Neue','Syne','Poppins','Montserrat'];
+  const BODY_FONTS = ['Manrope','Inter','Poppins','DM Sans','Montserrat','Lato','Nunito','Work Sans','Outfit','Jost','Mukta'];
+
+  const PRESETS = [
+    { name:'myblue (original)', colors:null },
+    { name:'Linen Sand', colors:{ bg:'#F6F1EA', bg2:'#ECE3D6', ink:'#2B2118', ink2:'#3D3024', body:'#5E5246', muted:'#9A8E80', accent:'#B5651D', accent2:'#E2B07E', accentSoft:'#F5E6D6' } },
+    { name:'Olive Grove', colors:{ bg:'#F3F4EE', bg2:'#E3E7D8', ink:'#1E2A1C', ink2:'#2C3A29', body:'#4F5B4B', muted:'#8C9587', accent:'#5B7A3A', accent2:'#B6CF8E', accentSoft:'#E6EEDA' } },
+    { name:'Rose Blush', colors:{ bg:'#FBF4F4', bg2:'#F3E2E3', ink:'#2A1418', ink2:'#3E2228', body:'#6A4F54', muted:'#A08A8E', accent:'#C2416B', accent2:'#F4A3BD', accentSoft:'#FBE3EB' } },
+    { name:'Terracotta', colors:{ bg:'#FAF3EE', bg2:'#F0DED2', ink:'#2E1A12', ink2:'#432A1F', body:'#6B5248', muted:'#A48C82', accent:'#C4532D', accent2:'#F0A07F', accentSoft:'#FBE5DA' } },
+    { name:'Ocean Teal', colors:{ bg:'#F1F7F7', bg2:'#DCEBEB', ink:'#0B2B2E', ink2:'#15393D', body:'#45605F', muted:'#86A0A0', accent:'#0E8A8A', accent2:'#7FD6D2', accentSoft:'#D9F1EF' } },
+    { name:'Royal Plum', colors:{ bg:'#F7F4FA', bg2:'#E9E1F1', ink:'#1E1030', ink2:'#2E1D45', body:'#5A4D6B', muted:'#988DA6', accent:'#6D3FC0', accent2:'#BCA2F2', accentSoft:'#ECE3FB' } },
+    { name:'Charcoal Mono', colors:{ bg:'#F5F5F4', bg2:'#E7E5E4', ink:'#111111', ink2:'#262626', body:'#525252', muted:'#8F8F8F', accent:'#3F3F46', accent2:'#D4D4D8', accentSoft:'#EDEDED' } }
+  ];
+  const BG_PRESETS = [
+    { name:'Plain', cfg:null, swatch:'#F4F6FB' },
+    { name:'Soft dots', cfg:{ type:'pattern', pattern:'dots', patternSize:22, patternOpacity:22 }, swatch:'radial-gradient(circle, rgba(47,85,228,.3) 1.5px, transparent 2px) 0 0/11px 11px, #F4F6FB' },
+    { name:'Blueprint grid', cfg:{ type:'pattern', pattern:'grid', patternSize:32, patternOpacity:10 }, swatch:'linear-gradient(rgba(47,85,228,.15) 1px, transparent 1px) 0 0/12px 12px, linear-gradient(90deg, rgba(47,85,228,.15) 1px, transparent 1px) 0 0/12px 12px, #F4F6FB' },
+    { name:'Linen lines', cfg:{ type:'pattern', pattern:'lines', patternSize:14, patternOpacity:9 }, swatch:'repeating-linear-gradient(45deg, rgba(47,85,228,.15) 0 1px, transparent 1px 6px), #F4F6FB' },
+    { name:'Aurora glow', cfg:{ type:'pattern', pattern:'glow', patternOpacity:22, fixed:true }, swatch:'radial-gradient(circle at 15% 20%, rgba(47,85,228,.3), transparent 50%), radial-gradient(circle at 85% 20%, rgba(143,168,255,.4), transparent 45%), #F4F6FB' },
+    { name:'Morning gradient', cfg:{ type:'gradient', color1:'#F4F6FB', color2:'#DCE5FF', angle:170, fixed:true }, swatch:'linear-gradient(170deg, #F4F6FB, #DCE5FF)' }
+  ];
+
+  const TABS = [
+    ['brand','🏷️ Logo & Brand'], ['colors','🎨 Colours'], ['style','🔤 Fonts & Style'], ['background','🖼️ Backgrounds'],
+    ['sections','🧩 Sections'], ['text','✏️ All Text'], ['contact','📞 Contact & SEO']
+  ];
+  const ORDERABLE = [
+    ['season','Announcement band'], ['tiles','Category tiles (Women / Men)'], ['herEdit','"The Her Edit" feature'],
+    ['trust','Trust badges strip'], ['shop','Shop / product grid'], ['about','About / Why us']
+  ];
+  const ELEMENTS = [
+    ['utilBar','Top announcement bar','The thin dark strip above the menu'], ['langSwitch','Language switcher','Globe icon in the menu'],
+    ['heroButtons','Hero buttons','"Shop Women" / "Shop the drop"'], ['heroStats','Hero numbers','100% · 2 · Free row under the buttons'],
+    ['heroSticker','Spinning sticker','Round "new" badge on the hero photo'], ['heroChips','Floating info chips','The two cards floating over the hero photo'],
+    ['heroRing','Coloured photo frame','The tilted colour block behind the hero photo'], ['heroWatermark','Hero watermark','Huge faded brand word at the bottom of the hero'],
+    ['ticker','Scrolling ticker','The tilted moving band of words'], ['ctaBand','Bottom banner','Coloured "Ready to shop" banner'],
+    ['newsletter','Newsletter sign-up','Email box near the footer'], ['footWord','Giant footer word','Big "myblue" at the bottom'],
+    ['waFab','Floating WhatsApp button','Green button in the corner (needs a WhatsApp number)']
+  ];
+  /* [key, label, hint, 'area'] — keys match data-edit / data-i18n on the site */
+  const TEXT_GROUPS = [
+    ['Top announcement bar', [['utilShip','Message 1'],['utilCod','Message 2'],['utilWa','Message 3','Replaced by your WhatsApp number when one is set'],['utilWaPrefix','WhatsApp prefix','Shown before your number, e.g. "WhatsApp us: "']]],
+    ['Menu', [['navWomen','"Women" link'],['navMen','"Men" link'],['navAbout','"About" link'],['shopNowBtn','Menu button'],['mSheetFoot','Mobile menu footer line']]],
+    ['Hero (top of page)', [['pillTagText','Small badge'],['heroTitle1','Heading — line 1'],['heroTitle2','Heading — line 2 (coloured)'],['heroSubtitle','Paragraph','', 'area'],
+      ['heroBtn1','Button 1'],['heroBtn2','Button 2'],['stat1Value','Number 1'],['stat1Label','Number 1 label'],['stat2Value','Number 2'],['stat2Label','Number 2 label'],
+      ['stat3Value','Number 3'],['stat3Label','Number 3 label'],['stickerText','Spinning sticker text','Repeat it with ✦ so it fills the circle'],['stickerCenter','Sticker centre word'],
+      ['chipFabricTitle','Chip 1 title'],['chipFabricSub','Chip 1 subtitle'],['chipWaTitle','Chip 2 title'],['chipWaSub','Chip 2 subtitle'],
+      ['heroEmpty','Photo placeholder','Shown only while no products have photos','area'],['heroWatermark','Big faded watermark word']]],
+    ['Scrolling ticker', [['__ticker','Ticker words','One phrase per line','lines']]],
+    ['Announcement band', [['annTitle','Big title'],['annSub','Small label'],['seasonMain','Main line'],['annCollection','Right-side text']]],
+    ['Category tiles', [['tileWomenNum','Women tile — small label'],['tileWomen','Women tile — title'],['tileWomenLetter','Women tile — big letter'],
+      ['tileMenNum','Men tile — small label'],['tileMen','Men tile — title'],['tileMenLetter','Men tile — big letter'],['shopNowArrow','Tile button']]],
+    ['"The Her Edit"', [['herKicker','Small label'],['herTitle1','Heading start'],['herTitle2','Heading — coloured word'],['herTitle3','Heading end'],['herText','Paragraph','', 'area'],
+      ['herPoint1','Point 1'],['herPoint2','Point 2'],['herPoint3','Point 3'],['herBtn','Button'],['herPh1','Placeholder tile 1','Shown until women\'s products have photos'],['herPh2','Placeholder tile 2'],['herPh3','Placeholder tile 3']]],
+    ['Trust badges', [['trustShipTitle','Badge 1 title'],['trustShipSub','Badge 1 text'],['trustReturnTitle','Badge 2 title'],['trustReturnSub','Badge 2 text'],
+      ['trustWaTitle','Badge 3 title'],['trustWaSub','Badge 3 text'],['trustQualityTitle','Badge 4 title'],['trustQualitySub','Badge 4 text']]],
+    ['Shop section', [['shopKicker','Small label'],['shopHeading','Heading'],['shopDesc','Description'],['filterAll','Filter — All'],['filterWomen','Filter — Women'],
+      ['filterMen','Filter — Men'],['filterSaved','Filter — Saved'],['quickViewHint','"Quick view" hover label'],['shopEmpty','Empty collection message'],['savedEmpty','No saved items message']]],
+    ['About section', [['aboutKicker','Small label'],['aboutHeading','Heading'],['aboutText','Paragraph','', 'area'],
+      ['value1Title','Card 1 title'],['value1Text','Card 1 text','', 'area'],['value2Title','Card 2 title'],['value2Text','Card 2 text','', 'area'],['value3Title','Card 3 title'],['value3Text','Card 3 text','', 'area']]],
+    ['Bottom banner & newsletter', [['ctaHeading','Banner heading'],['ctaDesc','Banner text'],['ctaBtn','Banner button'],['ctaMark','Banner watermark word'],
+      ['nlTitle','Newsletter heading'],['nlText','Newsletter text'],['nlPlaceholder','Email box placeholder'],['nlBtn','Newsletter button'],['nlSuccess','Success message']]],
+    ['Footer', [['footTagline','Tagline under logo','', 'area'],['footShop','Column 1 heading'],['footCompany','Column 2 heading'],['footContact','Column 3 heading'],['footTheDrop','"The drop" link'],
+      ['footWord1','Giant word — part 1'],['footWord2','Giant word — part 2 (coloured)'],['copyright','Copyright'],['footRights','Rights text'],['footMadeFor','Bottom-right line']]],
+    ['Product popup, size guide & cart', [['sizeGuideLink','Size guide link'],['addToCart','Add to cart button'],['addedToCart','"Added" confirmation'],['orderWhatsapp','WhatsApp order button'],
+      ['cartHint','Note under buttons','', 'area'],['sgSub','Size guide intro','', 'area'],['sgTip','Size guide tip','', 'area'],['yourCart','Cart title'],['total','"Total" label'],
+      ['checkoutWhatsapp','Checkout button'],['cartPersistNote','Cart note','', 'area'],['cartEmpty','Empty cart message']]]
+  ];
+
+  let saved = {};          // last published settings (migrated)
+  let draft = {};          // what you are editing
+  let baseline = '{}';
+  let loaded = false;
+  let history = [], future = [], lastHistKey = '', lastHistAt = 0;
+  let TEXT_DEFAULTS = {}, I18N_KEYS = new Set();
+  let frameReady = false;
+
+  const $ = (id) => document.getElementById(id);
+  const clone = (o) => JSON.parse(JSON.stringify(o || {}));
+  const escAttr = (s) => String(s ?? '').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+  function stable(o){
+    if (Array.isArray(o)) return '[' + o.map(stable).join(',') + ']';
+    if (o && typeof o === 'object') return '{' + Object.keys(o).sort().map(k => JSON.stringify(k) + ':' + stable(o[k])).join(',') + '}';
+    return JSON.stringify(o);
+  }
+  function getPath(o, path){ return path.split('.').reduce((a, k) => (a == null ? undefined : a[k]), o); }
+  function setPath(o, path, val){
+    const keys = path.split('.');
+    const empty = val === undefined || val === null || val === '' || (Array.isArray(val) && !val.length);
+    if (empty) {
+      const chain = [o];
+      for (let i = 0; i < keys.length - 1; i++) { const n = chain[i] && chain[i][keys[i]]; if (n == null) return; chain.push(n); }
+      delete chain[chain.length - 1][keys[keys.length - 1]];
+      for (let i = chain.length - 1; i > 0; i--) { if (Object.keys(chain[i]).length) break; delete chain[i - 1][keys[i - 1]]; }
+      return;
+    }
+    let cur = o;
+    for (let i = 0; i < keys.length - 1; i++) { if (typeof cur[keys[i]] !== 'object' || cur[keys[i]] === null) cur[keys[i]] = {}; cur = cur[keys[i]]; }
+    cur[keys[keys.length - 1]] = val;
+  }
+  function migrate(s){
+    s = clone(s);
+    LEGACY_TEXT.forEach(k => {
+      if (s[k] !== undefined) { if (s[k] && !(s.text && s.text[k])) setPath(s, 'text.' + k, s[k]); delete s[k]; }
+    });
+    return s;
+  }
+  const isDirty = () => loaded && stable(draft) !== baseline;
 
   function loadSiteContent(){
-    getDoc(doc(db, "settings", "site")).then(snap => {
-      if (!snap.exists()) return;
-      const s = snap.data();
-      TEXT_FIELDS.forEach(f => { const el = document.getElementById(f); if (el && s[f]) el.value = s[f]; });
+    getDoc(SITE_DOC).then(snap => {
+      saved = migrate(snap.exists() ? snap.data() : {});
+      draft = clone(saved);
+      baseline = stable(saved);
+      loaded = true;
+      history = []; future = [];
+      refreshEditor();
+    }).catch(err => alert('Could not load site settings — ' + err.message));
+  }
+
+  /* ---------- building the panel ---------- */
+  const H = {
+    group: (title, inner, hint) => `<div class="ed-group"><h4>${title}</h4>${hint ? `<p class="hint">${hint}</p>` : ''}${inner}</div>`,
+    color: (path, label, def, hint) => `<div class="ctl color-ctl" data-path="${path}" data-kind="color" data-def="${def}">
+        <div class="ctl-head"><label>${label}</label><button type="button" class="mini reset" data-act="reset">Reset</button></div>
+        ${hint ? `<p class="hint">${hint}</p>` : ''}
+        <div class="color-row"><input type="color"><input type="text" class="hex" maxlength="9" spellcheck="false"></div></div>`,
+    range: (path, label, min, max, step, def, unit = '') => `<div class="ctl"><div class="ctl-head"><label>${label}</label><output data-out="${path}"></output></div>
+        <input type="range" data-path="${path}" data-kind="range" min="${min}" max="${max}" step="${step}" data-def="${def}" data-unit="${unit}"></div>`,
+    text: (path, label, hint, type) => `<div class="ctl"><label>${label}<span class="tr-badge" data-tr="${path}">🌐 translated</span></label>
+        ${type === 'area' ? `<textarea data-path="${path}" data-kind="text" rows="3"></textarea>`
+          : type === 'lines' ? `<textarea data-path="${path}" data-kind="lines" rows="6" placeholder="${escAttr(DEFAULT_TICKER.join('\n'))}"></textarea>`
+          : `<input type="text" data-path="${path}" data-kind="text">`}
+        ${hint ? `<p class="hint">${hint}</p>` : ''}</div>`,
+    select: (path, label, options, defLabel) => `<div class="ctl"><label>${label}</label><select data-path="${path}" data-kind="select">
+        <option value="">${defLabel}</option>${options.map(o => `<option value="${escAttr(o)}">${o}</option>`).join('')}</select></div>`,
+    seg: (path, label, opts) => `<div class="ctl">${label ? `<label>${label}</label>` : ''}<div class="seg" data-path="${path}" data-kind="seg">
+        ${opts.map(([v, l]) => `<button type="button" data-val="${v}">${l}</button>`).join('')}</div></div>`,
+    toggle: (path, label, hint, kind = 'show') => `<label class="toggle-row"><span><b>${label}</b>${hint ? `<small>${hint}</small>` : ''}</span>
+        <input type="checkbox" class="switch" data-path="${path}" data-kind="${kind}"></label>`,
+    image: (path, label, opts, hint, fallback = '') => `<div class="ctl img-ctl" data-path="${path}" data-kind="image" data-opts="${opts}" data-fallback="${fallback}">
+        <label>${label}</label>${hint ? `<p class="hint" style="margin-bottom:8px;">${hint}</p>` : ''}
+        <div class="img-row"><div class="img-prev"><img alt=""><span class="none">None</span></div>
+        <div class="img-btns"><button type="button" class="btn small" data-act="upload">Upload</button><button type="button" class="btn ghost small" data-act="remove">Remove</button></div></div>
+        <input type="file" accept="image/*" hidden></div>`,
+    showIf: (cond, inner) => `<div data-show-if="${cond}">${inner}</div>`
+  };
+
+  function bgControls(which){
+    const p = `background.${which}`;
+    const types = which === 'page'
+      ? [['','Plain'],['solid','Colour'],['gradient','Gradient'],['pattern','Pattern'],['image','Photo']]
+      : [['','None'],['solid','Colour'],['gradient','Gradient'],['pattern','Pattern'],['image','Photo']];
+    return H.seg(`${p}.type`, 'Style', types)
+      + H.showIf(`${p}.type=`, `<p class="hint" style="margin-top:10px;">${which === 'page' ? 'Uses the "Page background" colour from the Colours tab.' : 'The hero shows the page background behind it.'}</p>`)
+      + H.showIf(`${p}.type=solid|pattern`, H.color(`${p}.color1`, which === 'page' ? 'Background colour' : 'Hero colour', '@bg'))
+      + H.showIf(`${p}.type=gradient`, H.color(`${p}.color1`, 'Gradient start', '#F4F6FB') + H.color(`${p}.color2`, 'Gradient end', '#E4EAFF') + H.range(`${p}.angle`, 'Direction', 0, 360, 5, 160, '°'))
+      + H.showIf(`${p}.type=pattern`,
+          H.seg(`${p}.pattern`, 'Pattern', [['','Dots'],['grid','Grid'],['lines','Lines'],['checks','Checks'],['waves','Waves'],['glow','Glow']])
+          + H.color(`${p}.patternColor`, 'Pattern colour', '@accent')
+          + H.showIf(`${p}.pattern=glow`, H.color(`${p}.color2`, 'Second glow colour', '#8FA8FF'))
+          + H.range(`${p}.patternOpacity`, 'Strength', 3, 60, 1, 18, '%')
+          + H.showIf(`${p}.pattern=|dots|grid|lines|checks|waves`, H.range(`${p}.patternSize`, 'Size', 8, 80, 1, 24, 'px')))
+      + H.showIf(`${p}.type=image`,
+          H.image(`${p}.image`, 'Background photo', 'bg', 'Large photos are compressed automatically.')
+          + H.range(`${p}.overlay`, 'Fade photo into background', 0, 95, 1, 0, '%')
+          + H.seg(`${p}.fit`, 'Fit', [['','Cover'],['contain','Fit inside'],['tile','Tile']]))
+      + H.showIf(`${p}.type=gradient|pattern|image`, `<div style="margin-top:10px;">${H.toggle(`${p}.fixed`, 'Fixed while scrolling', 'Background stays still as the page scrolls', 'bool')}</div>`);
+  }
+
+  function buildPanel(){
+    $('edTabs').innerHTML = TABS.map(([k, l], i) => `<button type="button" class="ed-tab${i === 0 ? ' active' : ''}" data-tab="${k}">${l}</button>`).join('');
+    const logoFallback = document.querySelector('.tb-logo').src;
+    const panes = {
+      brand: `<h3>Logo &amp; Brand</h3><p class="intro">Upload your own logo and images. PNG with a transparent background works best for logos.</p>`
+        + H.group('Logo', H.image('brand.logo', 'Main logo', 'logo', 'Used in the menu and mobile menu.', logoFallback)
+            + H.range('brand.logoHeight', 'Logo size', 40, 140, 2, 84, 'px'))
+        + H.group('Footer logo', H.image('brand.footerLogo', 'Footer logo (optional)', 'logo', 'Leave empty to reuse the main logo.')
+            + `<div style="margin-top:10px;">${H.toggle('brand.footerInvert', 'Turn footer logo white', 'Recommended when the footer is dark')}</div>`)
+        + H.group('Browser tab icon', H.image('brand.favicon', 'Favicon', 'favicon', 'The small icon in the browser tab. Falls back to your logo.'))
+        + H.group('Hero photo', H.image('hero.image', 'Custom hero photo', 'photo', 'Replaces the automatic slideshow of your product photos at the top of the page. Remove it to go back to the slideshow.'))
+        + H.group('Brand words', H.text('text.heroWatermark', 'Hero watermark') + H.text('text.footWord1', 'Footer giant word — part 1') + H.text('text.footWord2', 'Footer giant word — part 2 (coloured)') + H.text('text.ctaMark', 'Bottom banner watermark')),
+
+      colors: `<h3>Colours</h3><p class="intro">Pick a ready-made palette or set every colour yourself. A highlighted swatch means it's customised — click Reset to go back.</p>`
+        + H.group('Palettes', `<div class="presets">${PRESETS.map((p, i) => {
+            const c = Object.assign({}, BASE_COLORS, p.colors || {});
+            return `<button type="button" class="preset" data-act="preset" data-i="${i}"><div class="sw"><span style="background:${c.bg}"></span><span style="background:${c.accentSoft}"></span><span style="background:${c.accent}"></span><span style="background:${c.ink}"></span></div>${p.name}</button>`;
+          }).join('')}</div>`)
+        + H.group('Main colours',
+            H.color('theme.colors.accent', 'Brand colour', BASE_COLORS.accent, 'Coloured headings words, button hover, links, ticker and banner')
+            + H.color('theme.colors.accent2', 'Light brand colour', BASE_COLORS.accent2, 'Highlights on dark sections')
+            + H.color('theme.colors.accentSoft', 'Brand tint', BASE_COLORS.accentSoft, 'Soft backgrounds behind icons and badges')
+            + H.color('theme.colors.ink', 'Dark colour', BASE_COLORS.ink, 'Main text, buttons, dark sections')
+            + H.color('theme.colors.ink2', 'Secondary dark', BASE_COLORS.ink2, 'Menu links, filter tabs')
+            + H.color('theme.colors.body', 'Paragraph text', BASE_COLORS.body)
+            + H.color('theme.colors.muted', 'Small / muted text', BASE_COLORS.muted)
+            + H.color('theme.colors.bg', 'Page background', BASE_COLORS.bg)
+            + H.color('theme.colors.bg2', 'Image placeholder', BASE_COLORS.bg2, 'Shown behind product photos while they load'))
+        + H.group('Section colours',
+            H.color('theme.colors.utilBg', 'Top announcement bar', '@ink')
+            + H.color('theme.colors.tickerBg', 'Scrolling ticker', '@accent')
+            + H.color('theme.colors.ring', 'Hero photo frame', '@accent')
+            + H.color('theme.colors.womenTile', "Women's tile", '@accent')
+            + H.color('theme.colors.menTile', "Men's tile", '@ink')
+            + H.color('theme.colors.aboutBg', 'About & bottom area', '@ink')
+            + H.color('theme.colors.ctaBg', 'Bottom banner', '@accent')
+            + H.color('theme.colors.footerBg', 'Footer', '@ink'),
+            'These follow the main colours unless you set them.')
+        + `<button type="button" class="btn ghost small" data-act="clear" data-path="theme.colors">Reset all colours</button>`,
+
+      style: `<h3>Fonts &amp; Style</h3><p class="intro">Typography, corner roundness, button shape and motion.</p>`
+        + H.group('Fonts', H.select('theme.headingFont', 'Heading font', HEADING_FONTS.slice(1), 'Instrument Serif (original)')
+            + H.select('theme.bodyFont', 'Body font', BODY_FONTS.slice(1), 'Manrope (original)')
+            + `<div class="font-preview"><div class="fp-h" id="fpH">Made to <i>breathe</i></div><div class="fp-b" id="fpB">Premium cotton-linen, tailored for men and women.</div></div>`)
+        + H.group('Sizes & shapes', H.range('theme.headingScale', 'Heading size', 0.6, 1.4, 0.05, 1, '×')
+            + H.range('theme.radiusScale', 'Corner roundness', 0, 2, 0.1, 1, '×')
+            + H.seg('theme.buttonShape', 'Button shape', [['','Pill'],['rounded','Rounded'],['square','Square']]))
+        + H.group('Motion', H.toggle('theme.animations', 'Animations', 'Ticker, floating chips, spinning sticker, shimmer')),
+
+      background: `<h3>Backgrounds</h3><p class="intro">Design the background of the whole page and of the hero (top) section — colours, gradients, patterns or your own photo.</p>`
+        + H.group('Quick backgrounds', `<div class="presets">${BG_PRESETS.map((p, i) => `<button type="button" class="preset bg-preset" data-act="bgpreset" data-i="${i}"><div class="sw" style="background:${p.swatch}"></div>${p.name}</button>`).join('')}</div>`, 'Applied to the page background.')
+        + H.group('Page background', bgControls('page'))
+        + H.group('Hero background', bgControls('hero'), 'The top section with the big heading.'),
+
+      sections: `<h3>Sections</h3><p class="intro">Show, hide and reorder parts of the homepage. Click a name to scroll the preview to it.</p>`
+        + H.group('Page sections', `<div id="secOrderList"></div>`, 'Use the arrows to change the order.')
+        + H.group('Elements', ELEMENTS.map(([k, l, h]) => H.toggle(`sections.${k}`, l, h)).join('')),
+
+      text: `<h3>All Text</h3><p class="intro">Every word on the website. Empty fields show the original text (in grey). Tip: click any text in the preview to jump straight to it. Fields marked 🌐 are translated for visitors who use another language — your edit shows in English.</p>
+        <input type="text" class="txt-search" id="txtSearch" placeholder="Search text… e.g. shipping">`
+        + TEXT_GROUPS.map(([title, fields], gi) => `<details class="tg"${gi === 2 ? ' open' : ''}><summary>${title}</summary><div class="tg-body">${
+            fields.map(([k, l, h, t]) => k === '__ticker' ? H.text('ticker', l, h, 'lines') : H.text('text.' + k, l, h, t)).join('')
+          }</div></details>`).join(''),
+
+      contact: `<h3>Contact &amp; SEO</h3><p class="intro">How customers reach you, plus what Google and WhatsApp show.</p>`
+        + H.group('Contact', H.text('contactEmail', 'Contact email', 'Footer "Contact" column') + H.text('contactPhone', 'Phone number', 'Shown under the email as tap-to-call')
+            + H.text('whatsappNumber', 'WhatsApp number for orders', 'Include country code, e.g. +91 98765 43210. Powers every "Order on WhatsApp" button.'))
+        + H.group('WhatsApp messages', H.text('text.waGreeting', 'Floating button message') + H.text('text.waOrderIntro', 'Cart checkout message start') + H.text('text.waInterest', 'Single product message start'),
+            'The text pre-filled in WhatsApp when a customer taps a button.')
+        + H.group('Search engines', H.text('text.seoTitle', 'Page title', 'Shown in the browser tab and Google results') + H.text('text.seoDesc', 'Description', 'The grey text under your link in Google', 'area'))
+    };
+    $('edBody').innerHTML = TABS.map(([k], i) => `<div class="ed-pane${i === 0 ? ' active' : ''}" data-pane="${k}">${panes[k]}</div>`).join('');
+  }
+
+  /* ---------- reading draft into the controls ---------- */
+  function resolveDef(def){
+    if (def && def[0] === '@') { const k = def.slice(1); return getPath(draft, 'theme.colors.' + k) || BASE_COLORS[k]; }
+    return def;
+  }
+  const toHex6 = (c) => /^#[0-9a-f]{6}$/i.test(c) ? c : (/^#[0-9a-f]{3}$/i.test(c) ? '#' + c.slice(1).split('').map(x => x + x).join('') : '#000000');
+
+  function fillControls(){
+    const body = $('edBody');
+    const active = document.activeElement;
+    body.querySelectorAll('[data-path]').forEach(el => {
+      const path = el.dataset.path, kind = el.dataset.kind;
+      const v = getPath(draft, path);
+      if (kind === 'color') {
+        const shown = v || resolveDef(el.dataset.def);
+        el.querySelector('input[type=color]').value = toHex6(shown);
+        const hex = el.querySelector('.hex');
+        if (hex !== active) hex.value = v || '';
+        hex.placeholder = shown;
+        el.classList.toggle('custom', !!v);
+      } else if (kind === 'text') {
+        if (el !== active) el.value = v ?? '';
+      } else if (kind === 'lines') {
+        if (el !== active) el.value = Array.isArray(v) ? v.join('\n') : '';
+      } else if (kind === 'range') {
+        el.value = v ?? el.dataset.def;
+        const out = body.querySelector(`output[data-out="${path}"]`);
+        if (out) out.textContent = (+el.value).toString() + (el.dataset.unit || '');
+      } else if (kind === 'select') {
+        el.value = v ?? '';
+      } else if (kind === 'show') {
+        el.checked = v !== false;
+      } else if (kind === 'bool') {
+        el.checked = !!v;
+      } else if (kind === 'seg') {
+        el.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.val === (v ?? '')));
+      } else if (kind === 'image') {
+        const src = v || el.dataset.fallback || '';
+        const img = el.querySelector('img');
+        img.style.display = src ? 'block' : 'none';
+        if (src && img.getAttribute('src') !== src) img.src = src;
+        el.querySelector('.none').style.display = src ? 'none' : 'block';
+        el.querySelector('[data-act="remove"]').style.display = v ? '' : 'none';
+      }
+    });
+    body.querySelectorAll('[data-show-if]').forEach(el => {
+      const [path, vals] = el.dataset.showIf.split('=');
+      el.style.display = vals.split('|').includes(getPath(draft, path) ?? '') ? '' : 'none';
+    });
+    renderSectionOrder();
+    const th = draft.theme || {};
+    $('fpH').style.fontFamily = `'${th.headingFont || 'Instrument Serif'}', serif`;
+    $('fpB').style.fontFamily = `'${th.bodyFont || 'Manrope'}', sans-serif`;
+    updateStatus();
+  }
+
+  function renderSectionOrder(){
+    const list = $('secOrderList');
+    if (!list) return;
+    const order = currentOrder();
+    const labels = Object.fromEntries(ORDERABLE);
+    list.innerHTML = order.map((k, i) => {
+      const on = getPath(draft, 'sections.' + k) !== false;
+      return `<div class="sec-row${on ? '' : ' off'}">
+        <button type="button" class="mv" data-act="move" data-key="${k}" data-dir="-1" ${i === 0 ? 'disabled' : ''} title="Move up">▲</button>
+        <button type="button" class="mv" data-act="move" data-key="${k}" data-dir="1" ${i === order.length - 1 ? 'disabled' : ''} title="Move down">▼</button>
+        <span class="name" data-act="goto" data-key="${k}">${labels[k]}</span>
+        <input type="checkbox" class="switch" data-path="sections.${k}" data-kind="show" ${on ? 'checked' : ''}></div>`;
+    }).join('');
+  }
+  function currentOrder(){
+    const keys = ORDERABLE.map(([k]) => k);
+    const order = (draft.sectionOrder || []).filter(k => keys.includes(k));
+    keys.forEach(k => { if (!order.includes(k)) order.push(k); });
+    return order;
+  }
+
+  function applyPlaceholders(){
+    $('edBody').querySelectorAll('[data-path^="text."]').forEach(el => {
+      const key = el.dataset.path.slice(5);
+      if (TEXT_DEFAULTS[key] != null) el.placeholder = TEXT_DEFAULTS[key];
+    });
+    $('edBody').querySelectorAll('[data-tr]').forEach(b => b.classList.toggle('on', I18N_KEYS.has(b.dataset.tr.replace(/^text\./, ''))));
+  }
+
+  /* ---------- writing controls into the draft ---------- */
+  function pushHistory(key){
+    const now = Date.now();
+    if (key && key === lastHistKey && now - lastHistAt < 900) { lastHistAt = now; return; }
+    history.push(stable(draft));
+    if (history.length > 80) history.shift();
+    future = [];
+    lastHistKey = key; lastHistAt = now;
+  }
+  function change(path, val){
+    pushHistory(path);
+    setPath(draft, path, val);
+    afterChange();
+  }
+  function replaceDraft(next){
+    pushHistory(null);
+    draft = next;
+    afterChange();
+  }
+  function afterChange(){
+    fillControls();
+    sendDraft();
+  }
+  window.undo = function(){
+    if (!history.length) return;
+    future.push(stable(draft));
+    draft = JSON.parse(history.pop());
+    lastHistKey = '';
+    afterChange();
+  };
+  window.redo = function(){
+    if (!future.length) return;
+    history.push(stable(draft));
+    draft = JSON.parse(future.pop());
+    lastHistKey = '';
+    afterChange();
+  };
+
+  function wirePanel(){
+    const body = $('edBody');
+    $('edTabs').addEventListener('click', (e) => { const b = e.target.closest('[data-tab]'); if (b) openTab(b.dataset.tab); });
+
+    body.addEventListener('input', (e) => {
+      const wrap = e.target.closest('[data-path]');
+      if (!wrap) return;
+      const path = wrap.dataset.path, kind = wrap.dataset.kind;
+      if (kind === 'color') {
+        if (e.target.type === 'color') change(path, e.target.value.toUpperCase());
+        else {
+          const t = e.target.value.trim();
+          if (!t) change(path, undefined);
+          else if (/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(t)) change(path, t.toUpperCase());
+        }
+      } else if (kind === 'text') change(path, e.target.value.trim() ? e.target.value : undefined);
+      else if (kind === 'lines') change(path, e.target.value.split('\n').map(s => s.trim()).filter(Boolean));
+      else if (kind === 'range') change(path, parseFloat(e.target.value));
+    });
+
+    body.addEventListener('change', async (e) => {
+      const wrap = e.target.closest('[data-path]');
+      if (!wrap) return;
+      const path = wrap.dataset.path, kind = wrap.dataset.kind;
+      if (kind === 'select') change(path, e.target.value || undefined);
+      else if (kind === 'show') change(path, e.target.checked ? undefined : false);
+      else if (kind === 'bool') change(path, e.target.checked ? true : undefined);
+      else if (kind === 'image' && e.target.type === 'file') {
+        const file = e.target.files[0];
+        e.target.value = '';
+        if (!file) return;
+        try { change(path, await compressImage(file, IMAGE_OPTS[wrap.dataset.opts])); }
+        catch (err) { alert(err.message || 'Could not read that image.'); }
+      }
+    });
+
+    body.addEventListener('click', (e) => {
+      const seg = e.target.closest('.seg button');
+      if (seg) { const w = seg.closest('[data-path]'); change(w.dataset.path, seg.dataset.val || undefined); return; }
+      const act = e.target.closest('[data-act]');
+      if (!act) return;
+      const wrap = act.closest('[data-path]');
+      switch (act.dataset.act) {
+        case 'reset': change(wrap.dataset.path, undefined); break;
+        case 'upload': wrap.querySelector('input[type=file]').click(); break;
+        case 'remove': change(wrap.dataset.path, undefined); break;
+        case 'clear': change(act.dataset.path, undefined); break;
+        case 'preset': {
+          const p = PRESETS[+act.dataset.i];
+          change('theme.colors', p.colors ? clone(p.colors) : undefined);
+          break;
+        }
+        case 'bgpreset': {
+          const p = BG_PRESETS[+act.dataset.i];
+          change('background.page', p.cfg ? clone(p.cfg) : undefined);
+          break;
+        }
+        case 'move': {
+          const order = currentOrder();
+          const i = order.indexOf(act.dataset.key), j = i + (+act.dataset.dir);
+          if (j < 0 || j >= order.length) return;
+          [order[i], order[j]] = [order[j], order[i]];
+          change('sectionOrder', order);
+          sendToFrame({ type:'myblue:scrollTo', key: act.dataset.key });
+          break;
+        }
+        case 'goto': sendToFrame({ type:'myblue:scrollTo', key: act.dataset.key }); break;
+      }
+    });
+
+    $('txtSearch').addEventListener('input', (e) => {
+      const q = e.target.value.trim().toLowerCase();
+      body.querySelectorAll('details.tg').forEach(d => {
+        let any = false;
+        d.querySelectorAll('.ctl').forEach(c => {
+          const inp = c.querySelector('[data-path]');
+          const hay = (c.textContent + ' ' + (inp.value || '') + ' ' + (inp.placeholder || '')).toLowerCase();
+          const hit = !q || hay.includes(q);
+          c.style.display = hit ? '' : 'none';
+          any = any || hit;
+        });
+        d.style.display = any ? '' : 'none';
+        if (q) d.open = any;
+      });
+    });
+
+    $('restoreInput').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      e.target.value = '';
+      if (!file) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const data = JSON.parse(r.result);
+          if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error();
+          replaceDraft(migrate(data));
+          alert('Backup loaded into the editor. Check the preview, then click "Publish changes".');
+        } catch (err) { alert('That file is not a valid myblue backup.'); }
+      };
+      r.readAsText(file);
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (!document.body.classList.contains('editing')) return;
+      if (!(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== 'z') return;
+      if (e.target.matches('input[type=text], textarea')) return;   // keep native undo inside text boxes
+      e.preventDefault();
+      e.shiftKey ? redo() : undo();
     });
   }
 
-  window.saveContent = function(e){
-    e.preventDefault();
-    const msg = document.getElementById('contentMsg');
-    msg.className = 'msg';
-    const data = {};
-    TEXT_FIELDS.forEach(f => { const el = document.getElementById(f); if (el) data[f] = el.value; });
-    setDoc(doc(db, "settings", "site"), data, { merge: true })
-      .then(() => { msg.classList.add('ok'); msg.style.display='block'; msg.textContent = 'Saved ✓ — live on the site now.'; })
-      .catch(err => { msg.classList.add('error'); msg.style.display='block'; msg.textContent = 'Could not save — ' + err.message; });
-    return false;
+  let fontsLoaded = false;
+  function openTab(name){
+    document.querySelectorAll('.ed-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+    document.querySelectorAll('.ed-pane').forEach(p => p.classList.toggle('active', p.dataset.pane === name));
+    $('edBody').scrollTop = 0;
+    if (name === 'style' && !fontsLoaded) {
+      fontsLoaded = true;
+      Object.values(FONT_SPECS).forEach(spec => {
+        const l = document.createElement('link');
+        l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=' + spec + '&display=swap';
+        document.head.appendChild(l);
+      });
+    }
+  }
+
+  /* ---------- images ---------- */
+  const IMAGE_OPTS = {
+    logo:    { max:480,  mime:'image/webp', q:0.9 },
+    favicon: { max:96,   mime:'image/png' },
+    photo:   { max:1400, mime:'image/jpeg', q:0.74 },
+    bg:      { max:1600, mime:'image/jpeg', q:0.7 }
   };
+  function compressImage(file, o){
+    return new Promise((resolve, reject) => {
+      if (file.size > 10*1024*1024) { reject(new Error('Image is over 10MB — please use a smaller file.')); return; }
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error('Could not read that image.'));
+      reader.onload = (e) => {
+        if (file.type === 'image/svg+xml' && file.size < 120000) { resolve(e.target.result); return; }
+        const img = new Image();
+        img.onerror = () => reject(new Error('Could not read that image.'));
+        img.onload = () => {
+          let w = img.naturalWidth || o.max, h = img.naturalHeight || o.max;
+          const scale = Math.min(1, o.max / Math.max(w, h));
+          w = Math.round(w * scale); h = Math.round(h * scale);
+          const canvas = document.createElement('canvas');
+          canvas.width = w; canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          let out = canvas.toDataURL(o.mime, o.q);
+          if (o.mime === 'image/webp' && !out.startsWith('data:image/webp')) out = canvas.toDataURL('image/png');
+          resolve(out);
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  /* ---------- preview iframe ---------- */
+  const DEVICES = { desktop:1280, tablet:820, mobile:390 };
+  let device = 'desktop';
+  const frame = $('previewFrame');
+  function sendToFrame(msg){ if (frame.contentWindow) frame.contentWindow.postMessage(msg, '*'); }
+  let sendQueued = false;
+  function sendDraft(){
+    if (!frameReady || sendQueued) return;
+    sendQueued = true;
+    requestAnimationFrame(() => { sendQueued = false; sendToFrame({ type:'myblue:draft', settings: draft }); });
+  }
+  function layoutFrame(){
+    const canvas = $('edCanvas');
+    const W = canvas.clientWidth - 36, Hh = canvas.clientHeight - 36;
+    if (W <= 0 || Hh <= 0) return;
+    const devW = DEVICES[device];
+    const scale = Math.min(1, W / devW);
+    frame.style.width = devW + 'px';
+    frame.style.height = (Hh / scale) + 'px';
+    frame.style.transform = `scale(${scale})`;
+    const box = $('edDevice');
+    box.style.width = (devW * scale) + 'px';
+    box.style.height = Hh + 'px';
+  }
+  new ResizeObserver(layoutFrame).observe($('edCanvas'));
+  $('deviceBtns').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-device]');
+    if (!b) return;
+    device = b.dataset.device;
+    document.querySelectorAll('#deviceBtns .tb-btn').forEach(x => x.classList.toggle('active', x === b));
+    layoutFrame();
+  });
+  $('pickToggle').addEventListener('change', (e) => sendToFrame({ type:'myblue:pickMode', on: e.target.checked }));
+  window.reloadPreview = function(){
+    frameReady = false;
+    $('edLoading').style.display = 'grid';
+    frame.src = 'index.html?preview=1&t=' + Date.now();
+  };
+
+  window.addEventListener('message', (e) => {
+    if (e.source !== frame.contentWindow) return;
+    const d = e.data || {};
+    if (d.type === 'myblue:ready') {
+      frameReady = true;
+      $('edLoading').style.display = 'none';
+      TEXT_DEFAULTS = d.defaults || {};
+      I18N_KEYS = new Set(d.i18nKeys || []);
+      applyPlaceholders();
+      sendToFrame({ type:'myblue:pickMode', on: $('pickToggle').checked });
+      sendDraft();
+    }
+    if (d.type === 'myblue:pick') {
+      if (d.panel) { openTab(d.panel); return; }
+      focusTextField(d.key);
+    }
+  });
+
+  function focusTextField(key){
+    const field = $('edBody').querySelector(`[data-path="text.${CSS.escape(key)}"]`);
+    if (!field) return;
+    const pane = field.closest('.ed-pane').dataset.pane;
+    openTab(pane);
+    if ($('txtSearch').value) { $('txtSearch').value = ''; $('txtSearch').dispatchEvent(new Event('input')); }
+    const det = field.closest('details');
+    if (det) det.open = true;
+    field.scrollIntoView({ behavior:'smooth', block:'center' });
+    field.focus({ preventScroll:true });
+    field.classList.remove('flash'); void field.offsetWidth; field.classList.add('flash');
+  }
+
+  let editorBuilt = false;
+  function openEditor(){
+    if (!editorBuilt) {
+      editorBuilt = true;
+      buildPanel();
+      wirePanel();
+      reloadPreview();
+    }
+    refreshEditor();
+    requestAnimationFrame(layoutFrame);
+  }
+  function refreshEditor(){
+    if (!editorBuilt) return;
+    fillControls();
+    applyPlaceholders();
+    sendDraft();
+  }
+
+  /* ---------- status, size, publish ---------- */
+  function updateStatus(){
+    const dirty = isDirty();
+    const st = $('edStatus');
+    st.className = 'status ' + (dirty ? 'dirty' : 'clean');
+    st.textContent = !loaded ? 'Loading…' : (dirty ? '● Unsaved changes' : '✓ Published');
+    $('publishBtn').disabled = !dirty;
+    $('discardBtn').disabled = !dirty;
+    $('undoBtn').disabled = !history.length;
+    $('redoBtn').disabled = !future.length;
+    const bytes = new Blob([JSON.stringify(draft)]).size;
+    const pct = Math.min(100, bytes / DOC_LIMIT * 100);
+    const bar = $('sizeBar');
+    bar.querySelector('i').style.width = pct + '%';
+    bar.className = 'bar' + (pct >= 100 ? ' over' : pct > 85 ? ' warn' : '');
+    $('sizeText').textContent = Math.round(bytes / 1024) + ' KB / ' + Math.round(DOC_LIMIT / 1024) + ' KB';
+  }
+
+  window.publishChanges = function(){
+    const bytes = new Blob([JSON.stringify(draft)]).size;
+    if (bytes > DOC_LIMIT) {
+      alert('Your design is too large to save (' + Math.round(bytes/1024) + ' KB). Remove or replace a background photo or logo with a smaller one, then try again.');
+      return;
+    }
+    const btn = $('publishBtn');
+    btn.disabled = true; btn.textContent = 'Publishing…';
+    const toSave = clone(draft);
+    setDoc(SITE_DOC, toSave).then(() => {
+      saved = toSave;
+      baseline = stable(saved);
+      btn.textContent = 'Publish changes';
+      updateStatus();
+      const st = $('edStatus');
+      st.textContent = '✓ Live on the site now';
+    }).catch(err => {
+      btn.textContent = 'Publish changes';
+      updateStatus();
+      alert('Could not publish — ' + err.message);
+    });
+  };
+  window.discardChanges = function(){
+    if (!confirm('Throw away all unpublished changes?')) return;
+    replaceDraft(clone(saved));
+  };
+  window.resetEverything = function(){
+    if (!confirm('Reset the whole website design and text to the original?\n\nYour products and contact details are kept. Nothing goes live until you click "Publish changes".')) return;
+    const keep = {};
+    ['contactEmail','contactPhone','whatsappNumber'].forEach(k => { if (draft[k]) keep[k] = draft[k]; });
+    replaceDraft(keep);
+  };
+  window.downloadBackup = function(){
+    const blob = new Blob([JSON.stringify(draft, null, 2)], { type:'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'myblue-design-' + new Date().toISOString().slice(0, 10) + '.json';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  };
+  window.addEventListener('beforeunload', (e) => { if (isDirty()) { e.preventDefault(); e.returnValue = ''; } });
 </script>
 </body>
 </html>
