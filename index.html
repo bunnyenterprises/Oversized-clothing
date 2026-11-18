@@ -671,6 +671,127 @@
     .cs-imagetext.img-right .cs-split > .cs-media{order:0;}
     .cs-gallery-grid{grid-template-columns:repeat(2, minmax(0,1fr));}
   }
+
+  /* ---------- 3D depth layer (html.t3d is added by the depth script; off for reduced motion) ---------- */
+  html.t3d .hero > .wrap{position:relative; z-index:1;}
+  .hero3d{position:absolute; inset:0; pointer-events:none; z-index:0; perspective:900px;}
+  .o3{position:absolute; display:block; transition:translate .7s var(--ease);}
+  .orb3d{
+    border-radius:50%;
+    background:radial-gradient(circle at 32% 28%, #fff 0 3%, color-mix(in srgb, var(--blue-2) 55%, #fff) 13%, var(--blue-2) 34%, var(--blue) 68%, color-mix(in srgb, var(--blue) 50%, #000) 100%);
+    box-shadow:inset -10px -14px 28px rgba(0,0,0,.22), 0 30px 60px -18px color-mix(in srgb, var(--blue) 60%, transparent);
+  }
+  .ring3d{
+    border-radius:50%;
+    background:conic-gradient(from 20deg, var(--blue), #fff 12%, var(--blue-2) 25%, var(--blue) 45%, color-mix(in srgb, var(--blue) 55%, #000) 62%, var(--blue-2) 80%, var(--blue));
+    -webkit-mask:radial-gradient(farthest-side, transparent calc(100% - 22%), #000 calc(100% - 21.5%));
+            mask:radial-gradient(farthest-side, transparent calc(100% - 22%), #000 calc(100% - 21.5%));
+    animation:ring3d 16s linear infinite;
+  }
+  @keyframes ring3d{from{transform:rotateX(66deg) rotateY(-14deg) rotateZ(0)} to{transform:rotateX(66deg) rotateY(-14deg) rotateZ(360deg)}}
+  @keyframes bob3d{0%,100%{transform:translateY(0)} 50%{transform:translateY(-16px)}}
+  @keyframes plate3d{0%,100%{transform:rotateY(-28deg) rotateX(14deg) rotateZ(8deg) translateY(0)} 50%{transform:rotateY(-18deg) rotateX(8deg) rotateZ(4deg) translateY(-14px)}}
+
+  .hero3d .a{width:clamp(56px,6.5vw,96px); aspect-ratio:1; left:45%; top:7%; animation:bob3d 7s ease-in-out infinite;
+    translate:calc(var(--hx,0) * -34px) calc(var(--hy,0) * -26px + var(--sy,0px) * -0.25);}
+  .hero3d .b{width:clamp(26px,3vw,44px); aspect-ratio:1; left:1.2%; top:62%; animation:bob3d 5.5s 1s ease-in-out infinite;
+    translate:calc(var(--hx,0) * 22px) calc(var(--hy,0) * 18px + var(--sy,0px) * -0.4);}
+  .hero3d .c{width:clamp(110px,13vw,190px); aspect-ratio:1; left:40%; bottom:4%;
+    translate:calc(var(--hx,0) * -20px) calc(var(--hy,0) * -14px + var(--sy,0px) * -0.15);}
+  .hero3d .d{width:clamp(90px,9vw,140px); aspect-ratio:4/5; right:5%; bottom:3%; border-radius:22px;
+    background:linear-gradient(135deg, rgba(255,255,255,.7), rgba(255,255,255,.15)); border:1px solid rgba(255,255,255,.8);
+    backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); box-shadow:0 30px 50px -20px rgba(11,20,48,.3);
+    animation:plate3d 9s ease-in-out infinite; translate:calc(var(--hx,0) * 30px) calc(var(--hy,0) * 22px);}
+  html[data-hero="full"] .hero3d{display:none;}
+  @media (max-width:900px){
+    .hero3d .a{left:auto; right:6%; top:2%;}
+    .hero3d .b{display:none;}
+    .hero3d .c{left:-8%; bottom:auto; top:44%;}
+    .hero3d .d{display:none;}
+  }
+
+  /* hero photo floats in 3D and follows the mouse */
+  html.t3d:not([data-hero="full"]) .hero-visual{
+    transform-style:preserve-3d; animation-fill-mode:backwards;
+    transform:perspective(1400px) rotateY(calc(var(--hx,0) * 9deg)) rotateX(calc(var(--hy,0) * -7deg));
+    transition:transform .7s var(--ease);
+  }
+  html.t3d:not([data-hero="full"]) .aura-ring{translate:0 0 -60px;}
+  html.t3d:not([data-hero="full"]) .fl-chip1{translate:0 0 50px;}
+  html.t3d:not([data-hero="full"]) .fl-chip2{translate:0 0 70px;}
+  html.t3d:not([data-hero="full"]) .sticker-badge{translate:0 0 90px;}
+  @keyframes sway3d{0%,100%{transform:perspective(1400px) rotateY(-7deg) rotateX(3deg)} 50%{transform:perspective(1400px) rotateY(7deg) rotateX(-2deg)}}
+  @media (hover:none){
+    html.t3d:not([data-hero="full"]) .hero-visual{animation:fadeUp 1.2s .2s var(--ease) backwards, sway3d 10s 1.4s ease-in-out infinite;}
+  }
+
+  /* sections rise in with a 3D flip as you scroll */
+  html.t3d.js-anim .reveal:not(.in){transform:perspective(1200px) translateY(56px) rotateX(14deg) scale(.97); transform-origin:50% 100%;}
+
+  /* cards tilt toward the mouse with a light glare */
+  html.t3d.js-anim :is(.product-card, .cat-tile, .v-card, .season, .her-mosaic, .cta-band){
+    transform:perspective(1100px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));
+    transition:transform .9s var(--ease), opacity 1s var(--ease), box-shadow .5s var(--ease);
+  }
+  html.t3d.js-anim .is-tilting{transition:transform .15s ease-out, opacity 1s var(--ease), box-shadow .5s var(--ease);}
+  html.t3d :is(.v-card, .season){position:relative;}
+  .glare3d{position:absolute; inset:0; border-radius:inherit; pointer-events:none; z-index:4; opacity:0; transition:opacity .45s;
+    background:radial-gradient(circle at var(--gx,50%) var(--gy,50%), rgba(255,255,255,.42), rgba(255,255,255,0) 55%); mix-blend-mode:overlay;}
+  .v-card .glare3d{mix-blend-mode:normal; background:radial-gradient(circle at var(--gx,50%) var(--gy,50%), color-mix(in srgb, var(--blue-2) 28%, transparent), transparent 60%);}
+  .is-tilting .glare3d{opacity:1;}
+  html.t3d .cat-tile.is-tilting, html.t3d .cta-band.is-tilting{box-shadow:0 40px 80px -30px color-mix(in srgb, var(--blue) 65%, transparent);}
+  html.t3d .v-card.is-tilting{box-shadow:inset 0 0 0 1px rgba(255,255,255,.18), 0 40px 70px -30px rgba(0,0,0,.6);}
+  html.t3d .season.is-tilting{box-shadow:0 30px 60px -30px rgba(11,20,48,.35);}
+
+  html.t3d .product-card{transform-style:preserve-3d; animation-fill-mode:backwards;}
+  html.t3d .product-card .product-info{translate:0 0 26px;}
+  html.t3d .product-card .heart-btn{translate:0 0 60px;}
+  html.t3d .product-thumb{transition:box-shadow .5s var(--ease);}
+  html.t3d .product-card.is-tilting .product-thumb{box-shadow:0 34px 50px -26px rgba(11,20,48,.5);}
+
+  html.t3d .her-mosaic{transform-style:preserve-3d;}
+  html.t3d .her-mosaic > *:nth-child(2){translate:0 0 18px;}
+  html.t3d .her-mosaic > *:nth-child(3){translate:0 0 32px;}
+  html.t3d .her-mosaic > *:nth-child(4){translate:0 0 12px;}
+
+  /* Women's Wear banner: floating stack of linen swatches */
+  html.t3d .cat-tile{min-height:clamp(280px,32vw,440px);}
+  .tile3d{position:absolute; right:7%; top:50%; width:clamp(170px,26vw,360px); aspect-ratio:1; translate:0 -50%; perspective:900px; pointer-events:none; z-index:0;}
+  .tile3d .stack{position:absolute; inset:12%; transform-style:preserve-3d; animation:stack3d 8s ease-in-out infinite;}
+  @keyframes stack3d{0%,100%{transform:rotateX(56deg) rotateZ(-36deg) translateZ(0)} 50%{transform:rotateX(50deg) rotateZ(-28deg) translateZ(22px)}}
+  .tile3d .stack i{
+    position:absolute; inset:0; display:block; border-radius:22px; transition:transform .9s var(--ease);
+    box-shadow:0 24px 40px -12px rgba(0,0,0,.35), inset 0 0 0 1px rgba(255,255,255,.25);
+    background:
+      repeating-linear-gradient(0deg, rgba(255,255,255,.08) 0 1px, transparent 1px 4px),
+      repeating-linear-gradient(90deg, rgba(0,0,0,.05) 0 1px, transparent 1px 5px),
+      var(--sw);
+  }
+  .tile3d .stack i:nth-child(1){--sw:color-mix(in srgb, var(--blue) 70%, #000); transform:translateZ(0);}
+  .tile3d .stack i:nth-child(2){--sw:color-mix(in srgb, var(--blue-2) 45%, #fff); transform:translateZ(34px);}
+  .tile3d .stack i:nth-child(3){--sw:#FBFAF7; transform:translateZ(68px);}
+  .cat-tile:hover .tile3d .stack i:nth-child(2){transform:translateZ(64px) rotateZ(-6deg);}
+  .cat-tile:hover .tile3d .stack i:nth-child(3){transform:translateZ(128px) rotateZ(-12deg);}
+  .tile3d .orb3d{position:absolute; width:20%; aspect-ratio:1; right:0; top:2%; animation:bob3d 6s ease-in-out infinite;
+    background:radial-gradient(circle at 32% 28%, #fff 0 5%, #E6ECFF 30%, #A9BAFF 70%, color-mix(in srgb, var(--blue) 80%, #fff) 100%);}
+  html[data-style="editorial"] .tile3d{display:none;}
+  @media (max-width:640px){ .tile3d{width:150px; right:-4%; top:30%;} }
+
+  /* empty shop: a floating 3D orb with a ring while products are on the way */
+  html.t3d .empty-note{position:relative; overflow:hidden; padding-top:150px; perspective:700px;}
+  html.t3d .empty-note::before{
+    content:""; position:absolute; left:50%; top:42px; width:64px; height:64px; margin-left:-32px; border-radius:50%;
+    background:radial-gradient(circle at 32% 28%, #fff 0 3%, color-mix(in srgb, var(--blue-2) 55%, #fff) 13%, var(--blue-2) 34%, var(--blue) 68%, color-mix(in srgb, var(--blue) 50%, #000) 100%);
+    box-shadow:inset -8px -10px 20px rgba(0,0,0,.2), 0 24px 40px -14px color-mix(in srgb, var(--blue) 60%, transparent);
+    animation:bob3d 4.5s ease-in-out infinite;
+  }
+  html.t3d .empty-note::after{
+    content:""; position:absolute; left:50%; top:20px; width:124px; height:124px; margin-left:-62px; border-radius:50%;
+    background:conic-gradient(from 20deg, var(--blue), #fff 12%, var(--blue-2) 25%, var(--blue) 45%, color-mix(in srgb, var(--blue) 55%, #000) 62%, var(--blue-2) 80%, var(--blue));
+    -webkit-mask:radial-gradient(farthest-side, transparent calc(100% - 9px), #000 calc(100% - 8px));
+            mask:radial-gradient(farthest-side, transparent calc(100% - 9px), #000 calc(100% - 8px));
+    animation:ring3d 9s linear infinite;
+  }
 </style>
 </head>
 <body>
@@ -2255,6 +2376,89 @@ will appear here</div>
     grid.innerHTML = '<div class="empty-note">Couldn\'t load the collection right now.</div>';
   });
   updateWishNav();
+</script>
+
+<script>
+  /* ---------- 3D depth: floating shapes, mouse parallax, card tilt ----------
+     Decorations are appended as the LAST child of their block so the visual
+     editor's saved element paths (nth-of-type) keep pointing at the same elements. */
+  (function(){
+    const html = document.documentElement;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    html.classList.add('t3d');
+
+    const hero = document.querySelector('.hero');
+    if (hero && !hero.querySelector('.hero3d')) {
+      hero.insertAdjacentHTML('beforeend',
+        '<i class="hero3d" aria-hidden="true"><i class="o3 orb3d a"></i><i class="o3 orb3d b"></i><i class="o3 ring3d c"></i><i class="o3 d"></i></i>');
+    }
+    const tile = document.querySelector('.cat-tile.women');
+    if (tile && !tile.querySelector('.tile3d')) {
+      tile.insertAdjacentHTML('beforeend',
+        '<i class="tile3d" aria-hidden="true"><i class="stack"><i></i><i></i><i></i></i><i class="orb3d"></i></i>');
+    }
+
+    const off = () => html.classList.contains('no-anim');
+
+    /* hero parallax on scroll (works on phones too) */
+    if (hero) {
+      let sraf = 0;
+      const onScroll = () => {
+        if (sraf) return;
+        sraf = requestAnimationFrame(() => {
+          sraf = 0;
+          if (window.scrollY < hero.offsetHeight + 200) hero.style.setProperty('--sy', window.scrollY + 'px');
+        });
+      };
+      addEventListener('scroll', onScroll, { passive:true }); onScroll();
+    }
+
+    if (!matchMedia('(hover:hover) and (pointer:fine)').matches) return;
+
+    /* hero follows the mouse */
+    if (hero) {
+      let raf = 0, hx = 0, hy = 0;
+      hero.addEventListener('pointermove', (e) => {
+        if (off()) return;
+        const r = hero.getBoundingClientRect();
+        hx = (e.clientX - r.left) / r.width * 2 - 1;
+        hy = (e.clientY - r.top) / r.height * 2 - 1;
+        if (!raf) raf = requestAnimationFrame(() => {
+          raf = 0;
+          hero.style.setProperty('--hx', hx.toFixed(3));
+          hero.style.setProperty('--hy', hy.toFixed(3));
+        });
+      });
+      hero.addEventListener('pointerleave', () => { hero.style.setProperty('--hx', 0); hero.style.setProperty('--hy', 0); });
+    }
+
+    /* cards tilt toward the mouse (not inside the dashboard editor, so clicking stays precise) */
+    const SEL = '.product-card, .cat-tile, .v-card, .season, .her-mosaic, .cta-band';
+    const GENTLE = ['cat-tile', 'cta-band', 'her-mosaic', 'season'];
+    let cur = null;
+    const reset = (el) => { el.classList.remove('is-tilting'); el.style.setProperty('--rx', '0deg'); el.style.setProperty('--ry', '0deg'); };
+    const ensureGlare = (el) => {
+      if (el.classList.contains('her-mosaic')) return;
+      const host = el.querySelector('.product-thumb') || el;
+      if (!host.querySelector(':scope > .glare3d')) host.insertAdjacentHTML('beforeend', '<span class="glare3d" aria-hidden="true"></span>');
+    };
+    document.addEventListener('pointermove', (e) => {
+      const el = (html.classList.contains('edit-preview') || off()) ? null : (e.target.closest && e.target.closest(SEL));
+      if (cur && cur !== el) { reset(cur); cur = null; }
+      if (!el) return;
+      cur = el;
+      const r = el.getBoundingClientRect();
+      const px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+      const max = GENTLE.some(c => el.classList.contains(c)) ? 4 : 9;
+      el.classList.add('is-tilting');
+      el.style.setProperty('--ry', ((px - .5) * 2 * max).toFixed(2) + 'deg');
+      el.style.setProperty('--rx', ((.5 - py) * 2 * max).toFixed(2) + 'deg');
+      el.style.setProperty('--gx', (px * 100).toFixed(1) + '%');
+      el.style.setProperty('--gy', (py * 100).toFixed(1) + '%');
+      ensureGlare(el);
+    }, { passive:true });
+    document.addEventListener('mouseout', (e) => { if (!e.relatedTarget && cur) { reset(cur); cur = null; } });
+  })();
 </script>
 
 </body>
