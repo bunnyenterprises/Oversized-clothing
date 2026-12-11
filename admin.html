@@ -315,7 +315,37 @@
   .stat-cards .card{text-align:left;border:1px solid var(--line);border-top:3px solid var(--clay);padding:24px}
   .view.active#view-products::before{content:'MYBLUE / STUDIO - COLLECTION MANAGEMENT';display:block;color:var(--muted);font:600 10px 'JetBrains Mono',monospace;letter-spacing:1.7px;margin:0 0 12px}
   .dropzone{border:1px dashed rgba(195,108,67,.48);background:#fbf4ed;border-radius:10px}
-  </style>
+  
+  /* ---------- orders & customers ---------- */
+  .nav-badge{margin-left:auto; min-width:20px; height:20px; padding:0 6px; border-radius:10px; background:var(--clay); color:#fff; font-size:11px; font-weight:700; align-items:center; justify-content:center;}
+  .ord-tabs{display:flex; gap:6px; flex-wrap:wrap; margin-bottom:16px;}
+  .ord-tab{border:1px solid var(--line); background:var(--surface); color:var(--navy-deep); border-radius:999px; padding:8px 14px; font:inherit; font-size:13px; font-weight:600; cursor:pointer;}
+  .ord-tab span{color:var(--muted); font-weight:500; margin-left:2px;}
+  .ord-tab.on{background:var(--navy-deep); color:#fff; border-color:var(--navy-deep);}
+  .ord-tab.on span{color:rgba(255,255,255,.7);}
+  .ord-empty{text-align:center; color:var(--muted);}
+  .ord-card{padding:22px;}
+  .ord-top{display:flex; justify-content:space-between; align-items:center; gap:12px; padding-bottom:14px; border-bottom:1px solid var(--line); margin-bottom:14px;}
+  .ord-top b{font-size:17px;}
+  .ord-top small{display:block; color:var(--muted); font-size:12px; margin-top:2px;}
+  .ord-status{width:auto !important; min-width:150px; font-weight:600;}
+  .ord-status.s-placed{border-color:var(--clay) !important; color:var(--clay);}
+  .ord-status.s-delivered{border-color:#15803D !important; color:#15803D;}
+  .ord-status.s-cancelled{border-color:#B91C1C !important; color:#B91C1C;}
+  .ord-grid{display:grid; grid-template-columns:1fr 1.3fr; gap:24px;}
+  .ord-grid h4{font-size:11px; letter-spacing:1px; text-transform:uppercase; color:var(--muted); margin:0 0 6px;}
+  .ord-grid p{font-size:13.5px; line-height:1.55; margin:0 0 14px;}
+  .ord-items{width:100%; border-collapse:collapse; font-size:13.5px;}
+  .ord-items td{padding:7px 0; border-bottom:1px solid var(--line);}
+  .ord-items td:nth-child(2), .ord-items td:nth-child(3){text-align:right; white-space:nowrap; padding-left:12px;}
+  .ord-size{display:inline-block; padding:1px 7px; border-radius:6px; background:var(--cream); font-size:11.5px; font-weight:700;}
+  .ord-total{display:flex; justify-content:space-between; align-items:baseline; margin:12px 0 16px; font-size:14px;}
+  .ord-total b{font-size:20px;}
+  .ord-wa{display:inline-flex; text-decoration:none; font-size:13px;}
+  .cust-count{display:inline-block; font-size:14px; padding:2px 10px; border-radius:999px; background:var(--cream); vertical-align:middle;}
+  .cust-head td{font-size:11px; letter-spacing:1px; text-transform:uppercase; color:var(--muted); font-weight:700;}
+  @media (max-width:760px){ .ord-grid{grid-template-columns:1fr;} .ord-top{flex-wrap:wrap;} }
+</style>
 </head>
 <body>
 
@@ -346,6 +376,13 @@
       <div class="side-label">Store</div>
       <button class="nav-btn active" data-view="products" onclick="switchView('products')">
         <svg viewBox="0 0 24 24"><path d="M20.4 7.2 16 4l-2 2h-4L8 4 3.6 7.2l2 3.3L7 9.7V20h10V9.7l1.4.8z"/></svg><span>Products</span>
+      </button>
+      <button class="nav-btn" data-view="orders" onclick="switchView('orders')">
+        <svg viewBox="0 0 24 24"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/></svg><span>Orders</span>
+        <span class="nav-badge" id="ordersBadge" style="display:none;">0</span>
+      </button>
+      <button class="nav-btn" data-view="customers" onclick="switchView('customers')">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span>Customers</span>
       </button>
       <div class="side-label">Website</div>
       <button class="nav-btn has-sub" data-view="editor" onclick="toggleEditorMenu()">
@@ -419,6 +456,33 @@
             <tbody id="productTableBody">
               <tr><td class="empty-row" colspan="3">Loading…</td></tr>
             </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ORDERS VIEW -->
+      <div class="view" id="view-orders">
+        <div class="stat-cards">
+          <div class="card"><b id="ordStatNew">0</b><span>New orders</span></div>
+          <div class="card"><b id="ordStatOpen">0</b><span>Confirmed / shipping</span></div>
+          <div class="card"><b id="ordStatSales">₹0</b><span>Total sales (not cancelled)</span></div>
+        </div>
+        <div class="view-head">
+          <div><h2>Orders</h2><p>Orders placed by customers on the website. Change the status and the customer sees it in their account.</p></div>
+        </div>
+        <div class="ord-tabs" id="ordTabs"></div>
+        <div id="ordersList"><div class="card ord-empty">Loading…</div></div>
+      </div>
+
+      <!-- CUSTOMERS VIEW -->
+      <div class="view" id="view-customers">
+        <div class="view-head">
+          <div><h2>Customers <span class="cust-count" id="custCount">0</span></h2><p>Everyone who created an account on the website.</p></div>
+        </div>
+        <div class="card" style="padding:8px 26px;">
+          <table class="product-table">
+            <thead><tr class="cust-head"><td>Name</td><td>Phone</td><td>City</td><td>Orders</td><td>Spent</td></tr></thead>
+            <tbody id="customersBody"><tr><td class="empty-row" colspan="5">Loading…</td></tr></tbody>
           </table>
         </div>
       </div>
@@ -517,12 +581,112 @@
       document.getElementById('whoami').textContent = user.email;
       startProductListener();
       loadSiteContent();
+      startOrdersListener();
     } else {
       if (user) signOut(auth);
       dash.style.display = 'none';
       signinScreen.style.display = 'flex';
     }
   });
+
+
+  /* ---------- orders & customers (placed by signed-in shoppers on the site) ---------- */
+  const ORDER_STATUSES = [['placed','New'], ['confirmed','Confirmed'], ['shipped','Shipped'], ['delivered','Delivered'], ['cancelled','Cancelled']];
+  const escA = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const inr = (n) => '₹' + (Number(n) || 0).toLocaleString('en-IN');
+  const when = (ts) => ts && ts.toDate ? ts.toDate().toLocaleString('en-IN', { day:'numeric', month:'short', year:'numeric', hour:'numeric', minute:'2-digit' }) : '—';
+  let allOrders = [], allCustomers = [], orderFilter = 'all', ordersStarted = false;
+
+  function startOrdersListener(){
+    if (ordersStarted) return;
+    ordersStarted = true;
+    onSnapshot(query(collection(db, 'orders'), orderBy('createdAt', 'desc')), (snap) => {
+      allOrders = snap.docs.map(d => ({ id:d.id, ...d.data() }));
+      const fresh = allOrders.filter(o => o.status === 'placed').length;
+      const badge = document.getElementById('ordersBadge');
+      badge.textContent = fresh;
+      badge.style.display = fresh ? 'inline-flex' : 'none';
+      renderOrdersView();
+      renderCustomersView();
+    }, (err) => {
+      console.error(err);
+      document.getElementById('ordersList').innerHTML = `<div class="card ord-empty">Orders can't be loaded yet — the database rules need updating (see the setup note).</div>`;
+    });
+    onSnapshot(collection(db, 'customers'), (snap) => {
+      allCustomers = snap.docs.map(d => ({ id:d.id, ...d.data() }));
+      renderCustomersView();
+    }, (err) => {
+      console.error(err);
+      document.getElementById('customersBody').innerHTML = `<tr><td class="empty-row" colspan="5">Customers can't be loaded yet — the database rules need updating.</td></tr>`;
+    });
+  }
+
+  function renderOrdersView(){
+    const counts = { all:allOrders.length };
+    ORDER_STATUSES.forEach(([s]) => { counts[s] = allOrders.filter(o => o.status === s).length; });
+    document.getElementById('ordStatNew').textContent = counts.placed;
+    document.getElementById('ordStatOpen').textContent = counts.confirmed + counts.shipped;
+    document.getElementById('ordStatSales').textContent = inr(allOrders.filter(o => o.status !== 'cancelled').reduce((s, o) => s + (Number(o.total) || 0), 0));
+    const tabs = document.getElementById('ordTabs');
+    tabs.innerHTML = [['all','All'], ...ORDER_STATUSES].map(([s, l]) =>
+      `<button type="button" class="ord-tab${orderFilter === s ? ' on' : ''}" data-s="${s}">${l} <span>${counts[s]}</span></button>`).join('');
+    tabs.querySelectorAll('button').forEach(b => b.onclick = () => { orderFilter = b.dataset.s; renderOrdersView(); });
+
+    const list = document.getElementById('ordersList');
+    const shown = orderFilter === 'all' ? allOrders : allOrders.filter(o => o.status === orderFilter);
+    if (shown.length === 0) { list.innerHTML = `<div class="card ord-empty">No orders here yet.</div>`; return; }
+    list.innerHTML = '';
+    shown.forEach(o => {
+      const c = o.customer || {}, a = o.address || {};
+      const phone = String(c.phone || '').replace(/[^0-9]/g, '');
+      const wa = phone ? 'https://wa.me/' + (phone.length === 10 ? '91' + phone : phone) + '?text=' + encodeURIComponent(`Hi ${c.name || ''}! About your myblue order ${o.orderNo || ''}:`) : '';
+      const card = document.createElement('div');
+      card.className = 'card ord-card';
+      card.innerHTML = `
+        <div class="ord-top">
+          <div><b>${escA(o.orderNo || 'Order')}</b><small>${escA(when(o.createdAt))} · ${escA(o.payment || 'Cash on delivery')}</small></div>
+          <select class="ord-status s-${escA(o.status)}">${ORDER_STATUSES.map(([s, l]) => `<option value="${s}"${o.status === s ? ' selected' : ''}>${l}</option>`).join('')}</select>
+        </div>
+        <div class="ord-grid">
+          <div>
+            <h4>Customer</h4>
+            <p><b>${escA(c.name)}</b><br>${escA(c.phone)}<br>${escA(c.email)}</p>
+            <h4>Deliver to</h4>
+            <p>${escA(a.line)}<br>${escA(a.city)} ${escA(a.pincode)}<br>${escA(a.state)}</p>
+            ${o.note ? `<h4>Note</h4><p>${escA(o.note)}</p>` : ''}
+          </div>
+          <div>
+            <h4>Items</h4>
+            <table class="ord-items">${(o.items || []).map(i => `<tr><td>${escA(i.name)}${i.size ? ` <span class="ord-size">${escA(i.size)}</span>` : ''}</td><td>× ${Number(i.qty) || 1}</td><td>${escA(i.price)}</td></tr>`).join('')}</table>
+            <div class="ord-total"><span>Total</span><b>${inr(o.total)}</b></div>
+            ${wa ? `<a class="btn ghost ord-wa" href="${wa}" target="_blank" rel="noopener">Message customer on WhatsApp</a>` : ''}
+          </div>
+        </div>`;
+      const sel = card.querySelector('.ord-status');
+      sel.onchange = () => {
+        if (sel.value === 'cancelled' && !confirm('Cancel order ' + (o.orderNo || '') + '?')) { sel.value = o.status; return; }
+        updateDoc(doc(db, 'orders', o.id), { status:sel.value, updatedAt:serverTimestamp() })
+          .catch(err => { console.error(err); alert('Could not update the order — please try again.'); sel.value = o.status; });
+      };
+      list.appendChild(card);
+    });
+  }
+
+  function renderCustomersView(){
+    const body = document.getElementById('customersBody');
+    document.getElementById('custCount').textContent = allCustomers.length;
+    if (allCustomers.length === 0) { body.innerHTML = `<tr><td class="empty-row" colspan="5">No customer accounts yet.</td></tr>`; return; }
+    const rows = allCustomers.map(cu => {
+      const mine = allOrders.filter(o => o.uid === cu.id && o.status !== 'cancelled');
+      return { cu, count:mine.length, spent:mine.reduce((s, o) => s + (Number(o.total) || 0), 0), joined:cu.createdAt && cu.createdAt.seconds || 0 };
+    }).sort((x, y) => y.joined - x.joined);
+    body.innerHTML = rows.map(({ cu, count, spent }) => {
+      const a = cu.address || {};
+      return `<tr><td><div class="pname">${escA(cu.name || '—')}</div><div class="pmeta">${escA(cu.email || '')}</div></td>
+        <td>${escA(cu.phone || '—')}</td><td>${escA([a.city, a.pincode].filter(Boolean).join(' ') || '—')}</td>
+        <td>${count}</td><td>${inr(spent)}</td></tr>`;
+    }).join('');
+  }
 
   /* ---------- sidebar navigation ---------- */
   window.switchView = function(name){
