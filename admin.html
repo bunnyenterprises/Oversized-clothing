@@ -400,6 +400,14 @@
   .st-chip.s-placed{background:#E8ECF7; color:#253660;}
   .st-chip.s-delivered{background:#DCFCE7; color:#15803D;}
   .st-chip.s-cancelled{background:#FEE2E2; color:#B91C1C;}
+  .starter-grid{display:grid; grid-template-columns:repeat(6, 1fr); gap:12px;}
+  .starter-grid figure{margin:0;}
+  .starter-grid img{width:100%; aspect-ratio:3/4; object-fit:cover; border-radius:8px; background:var(--cream);}
+  .starter-grid figcaption{font-size:12px; margin-top:6px; line-height:1.35;}
+  .starter-grid figcaption b{display:block; font-weight:600;}
+  .starter-grid figcaption span{color:var(--muted);}
+  .starter-grid figure.added{opacity:.45;}
+  @media (max-width:900px){ .starter-grid{grid-template-columns:repeat(3, 1fr);} }
   .home-empty{color:var(--muted); font-size:13.5px; margin:4px 0;}
   .chk{display:flex; gap:12px; align-items:flex-start; padding:10px 0; border-bottom:1px solid var(--line); font-size:13.5px;}
   .chk:last-child{border-bottom:none;}
@@ -496,6 +504,14 @@
           <button type="button" class="home-stat" onclick="switchView('products')"><b id="hsProducts">0</b><span>Designs on site</span></button>
           <button type="button" class="home-stat" onclick="switchView('customers')"><b id="hsCustomers">0</b><span>Customers</span></button>
           <button type="button" class="home-stat" id="hsFbBox" onclick="switchView('feedback')"><b id="hsFb">0</b><span>Feedback to check</span></button>
+        </div>
+        <div class="card" id="starterCard" style="display:none;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:14px;">
+            <div><h3 style="margin:0;">New designs ready to add</h3><p class="home-empty" style="margin:4px 0 0;">One click puts them in your shop. You can change any name, price or photo afterwards in Products → Edit.</p></div>
+            <button type="button" class="btn small" id="starterBtn" onclick="addStarterDesigns()">Add all to the shop</button>
+          </div>
+          <div class="starter-grid" id="starterGrid"></div>
+          <p class="msg" id="starterMsg" style="display:none;"></p>
         </div>
         <div class="home-grid">
           <div>
@@ -1005,6 +1021,40 @@
       + steps.map(x => `<div class="chk${x.done ? ' done' : x.warn ? ' warn' : ''}"><i>${x.done ? '✓' : x.warn ? '!' : ''}</i><div><b>${x.t}</b><small>${x.d}</small>${x.act ? `<div><button type="button" class="btn ghost small" onclick="${x.act}">${x.btn}</button></div>` : ''}</div></div>`).join('');
   }
   let ordersLoaded = false;
+  /* designs whose photos ship with the website (designs/ folder) — added to Firestore with one click */
+  const STARTER = [
+    { file:'sky-linen-coord-set.jpg', name:'Sky Linen Co-ord Set', garment:'Co-ord Set', price:1899, description:'Soft sky-blue linen blend set: relaxed V-neck top with frilled half sleeves and easy pull-on shorts with pockets. Breathable for hot days.' },
+    { file:'blue-stripe-balloon-shirt.jpg', name:'Blue Stripe Balloon-Sleeve Shirt', garment:'Top', price:1499, description:'Crisp blue and white striped cotton shirt with full balloon sleeves and buttoned cuffs. Wear it tucked into jeans or loose.' },
+    { file:'midnight-ruffle-blouse.jpg', name:'Midnight Ruffle Cotton Blouse', garment:'Blouse', price:1599, description:'Lightweight navy printed cotton blouse with layered ruffle sleeves, pin-tuck front and lace trims.' },
+    { file:'white-embroidered-shirt.jpg', name:'White Embroidered Cotton Shirt', garment:'Blouse', price:1799, description:'Pure white cotton shirt with blue cross-stitch embroidery and cut-work on the sleeves, collar and shoulders.' },
+    { file:'black-motif-top.jpg', name:'Black Motif Embroidered Top', garment:'Top', price:1499, description:'White cotton V-neck top with black embroidered motifs, a wide embroidered hem and cuffs, and a front button placket.' },
+    { file:'orange-ikat-shirt.jpg', name:'Orange Ikat Cotton Shirt', garment:'Top', price:1299, description:'Bright orange handloom-style ikat cotton shirt with a relaxed fit and roll-up sleeves. Easy everyday wear.' }
+  ];
+  const starterPending = () => STARTER.filter(s => !(homeState.names || []).includes(s.name));
+  function renderStarter(){
+    const card = document.getElementById('starterCard');
+    if (!card || homeState.names == null) return;
+    const left = starterPending();
+    card.style.display = left.length ? 'block' : 'none';
+    document.getElementById('starterBtn').textContent = left.length === STARTER.length ? 'Add all ' + STARTER.length + ' to the shop' : 'Add the other ' + left.length;
+    document.getElementById('starterGrid').innerHTML = STARTER.map(s => `<figure class="${left.includes(s) ? '' : 'added'}"><img src="designs/${s.file}" alt="" loading="lazy"><figcaption><b>${escA(s.name)}</b><span>${inr(s.price)} · ${escA(s.garment)}</span></figcaption></figure>`).join('');
+  }
+  window.addStarterDesigns = async function(){
+    const btn = document.getElementById('starterBtn'), msg = document.getElementById('starterMsg');
+    btn.disabled = true; msg.style.display = 'block'; msg.className = 'msg'; msg.textContent = 'Adding…';
+    try {
+      const left = starterPending();
+      for (let i = 0; i < left.length; i++) {
+        const s = left[i], url = 'designs/' + s.file;
+        await addDoc(collection(db, 'products'), { name:s.name, category:"Women's Wear", garment:s.garment, meta:"Women's Wear · " + s.garment,
+          price:'₹' + s.price, description:s.description, images:[url], image:url, createdAt: serverTimestamp() });
+      }
+      msg.className = 'msg ok'; msg.textContent = 'Added ✓ — they are live in your shop now.';
+    } catch (err) {
+      msg.className = 'msg error'; msg.textContent = 'Could not add — ' + err.message;
+    }
+    btn.disabled = false;
+  };
   setInterval(() => { if (document.getElementById('view-home').classList.contains('active')) renderHome(); }, 60000);
 
   /* ---------- sidebar navigation ---------- */
@@ -1179,7 +1229,8 @@
     onSnapshot(q, (snap) => {
       const body = document.getElementById('productTableBody');
       document.getElementById('statCount').textContent = snap.size;
-      homeState.products = snap.docs.filter(d => d.data().category === "Women's Wear").length; renderHome();
+      homeState.products = snap.docs.filter(d => d.data().category === "Women's Wear").length;
+      homeState.names = snap.docs.map(d => d.data().name); renderHome(); renderStarter();
       let women = 0, hidden = 0;
       if (snap.empty) {
         body.innerHTML = '<tr><td class="empty-row" colspan="3">No products yet — add your first one above.</td></tr>';
