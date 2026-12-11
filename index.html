@@ -890,6 +890,13 @@
   .pdf-nav > .pn-icon{justify-self:start;}
   .pn-brand{justify-self:center; font-family:var(--pdf-brand); font-size:clamp(28px,6vw,42px); line-height:1; letter-spacing:.01em; color:var(--pdf-navy); text-transform:uppercase;}
   .pn-brand img{display:none;}
+  .pn-brand.has-logo img{display:block; height:clamp(30px, calc(var(--logo-h, 84px) * .6), 90px); width:auto; max-width:46vw; object-fit:contain;}
+  .pn-brand.has-logo > span{display:none;}
+  .sec-hidden{display:none !important;}
+  /* header (search, name, cart, menu) stays fixed at the top while scrolling.
+     overflow-x:hidden on html+body turned body into a scroll box, which stopped position:sticky working. */
+  html, body{overflow-x:clip !important;}
+  header#siteHeader, html.header-static header#siteHeader{position:sticky !important; top:0; z-index:80;}
   .pn-right{justify-self:end; display:flex; align-items:center; gap:4px;}
   .pdf-nav .menu-btn{display:grid !important;}
   .pn-icon .wish-count{top:2px; right:0;}
@@ -1835,11 +1842,14 @@ will appear here</div>
     ticker:'.fun-ticker', season:'#secSeason', tiles:'#secTiles', herEdit:'#herEdit', trust:'#secTrust',
     shop:'#shop', about:'#about', ctaBand:'#ctaBand', newsletter:'#newsletterBox', footWord:'#footWord', waFab:'#waFab',
     navLinks:'.nav-links', navCta:'.nav-cta', wishBtn:'#wishNavBtn', cartBtn:'#cartNavBtn', heroPill:'.hero .pill-tag',
-    heroVisual:'.hero-visual', filters:'#filterTabs', valueCards:'.values', footCols:'.foot-cols', footBottom:'.foot-bottom'
+    heroVisual:'.hero-visual', filters:'#filterTabs', valueCards:'.values', footCols:'.foot-cols', footBottom:'.foot-bottom, .pdf-foot .pf-copy',
+    banner:'#banner', feedback:'#feedback', searchBtn:'#searchBtn', bannerArrows:'#bannerPrev, #bannerNext', bannerDots:'#bannerDots',
+    shopTools:'.ps-tools', pager:'#shopPager', fbButton:'#feedback .pf-btn',
+    footHelpBox:'.pdf-foot details.pfa:nth-of-type(1)', footAboutBox:'.pdf-foot details.pfa:nth-of-type(2)', footMenuBox:'.pdf-foot details.pfa:nth-of-type(3)'
   };
   /* women-only store: products filed under any other category (e.g. older "Streetwear" items) are never shown */
   const categoryHidden = (p) => p.category !== "Women's Wear";
-  const ORDERABLE = ['season','tiles','herEdit','trust','shop','about'];
+  const ORDERABLE = ['banner','shop','feedback'];
   const BG_TARGETS = ['page','hero','shop'];
   const ALL_VARS = [...Object.values(COLOR_VARS), '--serif','--sans','--h-scale','--r-scale','--btn-r','--logo-h','--cta-mark','--foot-logo-filter',
     '--body-size','--h-weight','--h-case','--wrap-w','--shop-cols','--card-ratio',
@@ -1991,6 +2001,7 @@ will appear here</div>
     /* brand images */
     const br = s.brand || {};
     document.querySelectorAll('.nav .logo-img, .m-sheet .logo-img').forEach(img => { img.src = br.logo || DEFAULTS.logo; });
+    document.querySelectorAll('.pn-brand').forEach(el => el.classList.toggle('has-logo', !!br.logo));
     document.querySelectorAll('.foot-brand .logo-img').forEach(img => { img.src = br.footerLogo || br.logo || DEFAULTS.logo; });
     const fav = document.querySelector('link[rel="icon"]');
     if (fav) fav.href = br.favicon || br.logo || DEFAULTS.favicon;
