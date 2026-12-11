@@ -896,7 +896,9 @@
   /* header (search, name, cart, menu) stays fixed at the top while scrolling.
      overflow-x:hidden on html+body turned body into a scroll box, which stopped position:sticky working. */
   html, body{overflow-x:clip !important;}
-  header#siteHeader, html.header-static header#siteHeader{position:sticky !important; top:0; z-index:80;}
+  header#siteHeader, html.header-static header#siteHeader{position:fixed !important; top:0; left:0; right:0; z-index:75;}
+  body{padding-top:var(--hdr-h, 74px);}
+  html{scroll-padding-top:var(--hdr-h, 74px);}
   .pn-right{justify-self:end; display:flex; align-items:center; gap:4px;}
   .pdf-nav .menu-btn{display:grid !important;}
   .pn-icon .wish-count{top:2px; right:0;}
@@ -3388,5 +3390,6 @@ will appear here</div>
   })();
 </script>
 
+<script>(function(){var h=document.getElementById("siteHeader");if(!h)return;function f(){document.documentElement.style.setProperty("--hdr-h",h.offsetHeight+"px");}f();addEventListener("resize",f);addEventListener("load",f);if(window.ResizeObserver)new ResizeObserver(f).observe(h);})();</script>
 </body>
 </html>
