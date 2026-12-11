@@ -8,7 +8,7 @@ service cloud.firestore {
     function signedIn() { return request.auth != null; }
     function isOwner() { return signedIn() && request.auth.token.email == 'oversizeapparel6@gmail.com'; }
 
-    // Shop content: everyone can read, only the owner can change
+    // Shop content (products, website settings, banner slides): everyone can read, only the owner can change
     match /products/{id} {
       allow read: if true;
       allow write: if isOwner();
@@ -29,6 +29,17 @@ service cloud.firestore {
     match /customers/{uid} {
       allow read, write: if signedIn() && request.auth.uid == uid;
       allow read: if isOwner();
+    }
+
+    // Customer feedback: anyone signed in can send it; it shows on the site once the owner approves it
+    match /feedback/{id} {
+      allow read: if resource.data.approved == true || isOwner();
+      allow create: if signedIn()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.approved == false
+        && request.resource.data.text is string
+        && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 1000;
+      allow update, delete: if isOwner();
     }
 
     // Orders

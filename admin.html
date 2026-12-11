@@ -345,6 +345,24 @@
   .cust-count{display:inline-block; font-size:14px; padding:2px 10px; border-radius:999px; background:var(--cream); vertical-align:middle;}
   .cust-head td{font-size:11px; letter-spacing:1px; text-transform:uppercase; color:var(--muted); font-weight:700;}
   @media (max-width:760px){ .ord-grid{grid-template-columns:1fr;} .ord-top{flex-wrap:wrap;} }
+
+  /* ---------- banners & feedback ---------- */
+  .bn-card{display:grid; grid-template-columns:minmax(220px, 1fr) 1.2fr; gap:22px; align-items:start;}
+  .bn-media{display:flex; flex-direction:column; gap:10px;}
+  .bn-media img{width:100%; aspect-ratio:2.9/1; object-fit:cover; border-radius:8px; background:var(--cream);}
+  .bn-media > span{display:grid; place-items:center; aspect-ratio:2.9/1; border:1px dashed var(--line); border-radius:8px; color:var(--muted); font-size:13px;}
+  .bn-upload{align-self:flex-start; cursor:pointer;}
+  .bn-fields label{display:block; font-size:12px; font-weight:600; color:var(--navy); margin-bottom:10px;}
+  .bn-fields input{margin-top:4px;}
+  .bn-actions{display:flex; gap:8px; flex-wrap:wrap; margin-top:6px;}
+  .bn-actions .btn{padding:8px 14px; font-size:12.5px;}
+  .bn-actions .btn:disabled{opacity:.4; cursor:default;}
+  .bn-del{color:#B91C1C !important;}
+  .fb-text{font-size:15px; line-height:1.6; margin:0 0 14px; font-style:italic;}
+  .fb-state{font-size:11.5px; font-weight:700; padding:5px 10px; border-radius:999px; background:#FEF3C7; color:#92400E; white-space:nowrap;}
+  .fb-state.on{background:#DCFCE7; color:#15803D;}
+  .msg.ok{color:#15803D;}
+  @media (max-width:760px){ .bn-card{grid-template-columns:1fr;} }
 </style>
 </head>
 <body>
@@ -384,7 +402,14 @@
       <button class="nav-btn" data-view="customers" onclick="switchView('customers')">
         <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span>Customers</span>
       </button>
+      <button class="nav-btn" data-view="feedback" onclick="switchView('feedback')">
+        <svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.5 7.2L4 21l1.8-5.5A8 8 0 1 1 21 12z"/></svg><span>Feedback</span>
+        <span class="nav-badge" id="feedbackBadge" style="display:none;">0</span>
+      </button>
       <div class="side-label">Website</div>
+      <button class="nav-btn" data-view="banners" onclick="switchView('banners')">
+        <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 16 5-5 4 4 3-3 6 6"/></svg><span>Banner slides</span>
+      </button>
       <button class="nav-btn has-sub" data-view="editor" onclick="toggleEditorMenu()">
         <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 9v11"/></svg><span>Website Editor</span>
         <svg class="chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
@@ -487,6 +512,28 @@
         </div>
       </div>
 
+      <!-- BANNERS VIEW -->
+      <div class="view" id="view-banners">
+        <div class="view-head">
+          <div><h2>Banner Slides</h2><p>The big picture at the top of the shop. Add up to 5 slides — they slide automatically. Wide photos look best.</p></div>
+          <div style="display:flex; gap:10px;">
+            <button class="btn ghost" id="bannerAdd" onclick="addBannerSlide()">+ Add slide</button>
+            <button class="btn" onclick="saveBanners()">Save banners</button>
+          </div>
+        </div>
+        <p class="msg" id="bannerMsg"></p>
+        <div id="bannerList"><div class="card ord-empty">Loading…</div></div>
+      </div>
+
+      <!-- FEEDBACK VIEW -->
+      <div class="view" id="view-feedback">
+        <div class="view-head">
+          <div><h2>Feedback</h2><p>What customers wrote on the website. Approve the ones you want to show in the Feedback section.</p></div>
+        </div>
+        <div class="ord-tabs" id="fbTabs"></div>
+        <div id="feedbackList"><div class="card ord-empty">Loading…</div></div>
+      </div>
+
       <!-- WEBSITE EDITOR VIEW -->
       <div class="view" id="view-editor">
         <div class="editor">
@@ -582,6 +629,7 @@
       startProductListener();
       loadSiteContent();
       startOrdersListener();
+      startExtras();
     } else {
       if (user) signOut(auth);
       dash.style.display = 'none';
@@ -686,6 +734,122 @@
         <td>${escA(cu.phone || '—')}</td><td>${escA([a.city, a.pincode].filter(Boolean).join(' ') || '—')}</td>
         <td>${count}</td><td>${inr(spent)}</td></tr>`;
     }).join('');
+  }
+
+
+  /* ---------- banner slides (settings/banners — kept apart from the editor's settings so Publish never overwrites them) ---------- */
+  const BANNER_DOC = doc(db, 'settings', 'banners');
+  const MAX_SLIDES = 5;
+  let bannerDraft = [], extrasStarted = false;
+
+  function startExtras(){
+    if (extrasStarted) return;
+    extrasStarted = true;
+    getDoc(BANNER_DOC).then(snap => {
+      bannerDraft = ((snap.exists() && snap.data().slides) || []).map(s => ({ image:s.image || '', title:s.title || '', subtitle:s.subtitle || '', link:s.link || '' }));
+      renderBannerEditor();
+    }).catch(err => { console.error(err); document.getElementById('bannerList').innerHTML = `<div class="card ord-empty">Banners can't be loaded — check the database rules.</div>`; });
+    onSnapshot(query(collection(db, 'feedback'), orderBy('createdAt', 'desc')), (snap) => {
+      allFeedback = snap.docs.map(d => ({ id:d.id, ...d.data() }));
+      renderFeedbackView();
+    }, (err) => {
+      console.error(err);
+      document.getElementById('feedbackList').innerHTML = `<div class="card ord-empty">Feedback can't be loaded yet — the database rules need updating (see the setup note).</div>`;
+    });
+  }
+
+  function renderBannerEditor(){
+    const list = document.getElementById('bannerList');
+    document.getElementById('bannerAdd').disabled = bannerDraft.length >= MAX_SLIDES;
+    if (bannerDraft.length === 0) {
+      list.innerHTML = `<div class="card ord-empty">No banner slides yet — the site shows the plain sky banner with your “Summer sale” text. Add a slide to use your own photo.</div>`;
+      return;
+    }
+    list.innerHTML = '';
+    bannerDraft.forEach((s, i) => {
+      const card = document.createElement('div');
+      card.className = 'card bn-card';
+      card.innerHTML = `
+        <div class="bn-media">${s.image ? `<img src="${escA(s.image)}" alt="">` : '<span>No photo yet</span>'}
+          <label class="btn ghost bn-upload">${s.image ? 'Change photo' : 'Upload photo'}<input type="file" accept="image/*" hidden></label></div>
+        <div class="bn-fields">
+          <label>Big text<input type="text" data-k="title" maxlength="40" placeholder="e.g. SUMMER SALE"></label>
+          <label>Small text<input type="text" data-k="subtitle" maxlength="60" placeholder="e.g. Up to 50% off"></label>
+          <label>Link when tapped (optional)<input type="text" data-k="link" placeholder="e.g. #shop"></label>
+          <div class="bn-actions">
+            <button type="button" class="btn ghost" data-a="up"${i === 0 ? ' disabled' : ''}>Move up</button>
+            <button type="button" class="btn ghost" data-a="down"${i === bannerDraft.length - 1 ? ' disabled' : ''}>Move down</button>
+            <button type="button" class="btn ghost bn-del" data-a="del">Remove</button>
+          </div>
+        </div>`;
+      card.querySelectorAll('input[data-k]').forEach(inp => { inp.value = s[inp.dataset.k]; inp.oninput = () => { s[inp.dataset.k] = inp.value; }; });
+      card.querySelector('input[type=file]').onchange = (e) => {
+        const f = e.target.files[0];
+        if (!f) return;
+        compressImage(f, { max:1600, mime:'image/jpeg', q:0.78 })
+          .then(url => { s.image = url; renderBannerEditor(); })
+          .catch(err => alert(err.message));
+      };
+      card.querySelectorAll('[data-a]').forEach(b => b.onclick = () => {
+        if (b.dataset.a === 'del') { if (!confirm('Remove this slide?')) return; bannerDraft.splice(i, 1); }
+        else { const j = b.dataset.a === 'up' ? i - 1 : i + 1; [bannerDraft[i], bannerDraft[j]] = [bannerDraft[j], bannerDraft[i]]; }
+        renderBannerEditor();
+      });
+      list.appendChild(card);
+    });
+  }
+  window.addBannerSlide = function(){
+    if (bannerDraft.length >= MAX_SLIDES) return;
+    bannerDraft.push({ image:'', title:'', subtitle:'', link:'' });
+    renderBannerEditor();
+  };
+  window.saveBanners = function(){
+    const msg = document.getElementById('bannerMsg');
+    const slides = bannerDraft.filter(s => s.image).map(s => ({ image:s.image, title:s.title.trim(), subtitle:s.subtitle.trim(), link:s.link.trim() }));
+    if (bannerDraft.some(s => !s.image) && !confirm('Slides without a photo will be left out. Save anyway?')) return;
+    const kb = Math.round(new Blob([JSON.stringify(slides)]).size / 1024);
+    if (kb > 950) { msg.className = 'msg error'; msg.textContent = `Banners are too large to save (${kb} KB) — remove a slide or use smaller photos.`; return; }
+    msg.className = 'msg'; msg.textContent = 'Saving…';
+    setDoc(BANNER_DOC, { slides, updatedAt:serverTimestamp() })
+      .then(() => { bannerDraft = slides.map(s => ({ ...s })); renderBannerEditor(); msg.className = 'msg ok'; msg.textContent = '✓ Live on the site'; })
+      .catch(err => { console.error(err); msg.className = 'msg error'; msg.textContent = 'Could not save — ' + err.message; });
+  };
+
+  /* ---------- customer feedback (approve before it shows on the site) ---------- */
+  let allFeedback = [], fbFilter = 'pending';
+  function renderFeedbackView(){
+    const pending = allFeedback.filter(f => !f.approved).length;
+    const badge = document.getElementById('feedbackBadge');
+    badge.textContent = pending;
+    badge.style.display = pending ? 'inline-flex' : 'none';
+    const tabs = document.getElementById('fbTabs');
+    const counts = { pending, live:allFeedback.length - pending, all:allFeedback.length };
+    tabs.innerHTML = [['pending','Waiting for approval'], ['live','Showing on site'], ['all','All']].map(([k, l]) =>
+      `<button type="button" class="ord-tab${fbFilter === k ? ' on' : ''}" data-k="${k}">${l} <span>${counts[k]}</span></button>`).join('');
+    tabs.querySelectorAll('button').forEach(b => b.onclick = () => { fbFilter = b.dataset.k; renderFeedbackView(); });
+    const shown = allFeedback.filter(f => fbFilter === 'all' || (fbFilter === 'live' ? f.approved : !f.approved));
+    const list = document.getElementById('feedbackList');
+    if (shown.length === 0) { list.innerHTML = `<div class="card ord-empty">Nothing here yet.</div>`; return; }
+    list.innerHTML = '';
+    shown.forEach(f => {
+      const r = Math.max(0, Math.min(5, Number(f.rating) || 0));
+      const card = document.createElement('div');
+      card.className = 'card fb-card';
+      card.innerHTML = `
+        <div class="ord-top"><div><b>${escA(f.name || 'Customer')}</b><small>${escA(when(f.createdAt))}${r ? ' · ' + '★'.repeat(r) + '☆'.repeat(5 - r) : ''}</small></div>
+          <span class="fb-state ${f.approved ? 'on' : ''}">${f.approved ? 'Showing on site' : 'Waiting for approval'}</span></div>
+        <p class="fb-text">“${escA(f.text)}”</p>
+        <div class="bn-actions">
+          <button type="button" class="btn${f.approved ? ' ghost' : ''}" data-a="toggle">${f.approved ? 'Hide from site' : 'Approve — show on site'}</button>
+          <button type="button" class="btn ghost bn-del" data-a="del">Delete</button>
+        </div>`;
+      card.querySelector('[data-a="toggle"]').onclick = () => updateDoc(doc(db, 'feedback', f.id), { approved:!f.approved })
+        .catch(err => { console.error(err); alert('Could not update — please try again.'); });
+      card.querySelector('[data-a="del"]').onclick = () => {
+        if (confirm('Delete this feedback for good?')) deleteDoc(doc(db, 'feedback', f.id)).catch(err => { console.error(err); alert('Could not delete — please try again.'); });
+      };
+      list.appendChild(card);
+    });
   }
 
   /* ---------- sidebar navigation ---------- */
