@@ -408,6 +408,8 @@
   .starter-grid figcaption span{color:var(--muted);}
   .starter-grid figure.added{opacity:.45;}
   @media (max-width:900px){ .starter-grid{grid-template-columns:repeat(3, 1fr);} }
+  .area-tip{margin-bottom:14px;}
+  .area-tip .hint{margin:6px 2px 0;}
   .home-empty{color:var(--muted); font-size:13.5px; margin:4px 0;}
   .chk{display:flex; gap:12px; align-items:flex-start; padding:10px 0; border-bottom:1px solid var(--line); font-size:13.5px;}
   .chk:last-child{border-bottom:none;}
@@ -1935,6 +1937,7 @@
         case 'elreset': if (curSel) { change(`elements.${curSel.hash}`, undefined); } break;
         case 'elrestore': change(`elements.${act.dataset.h}.hidden`, undefined); break;
         case 'elpanel': openTab(act.dataset.panel); break;
+        case 'elgo': if (act.dataset.to.startsWith('@')) openTab(act.dataset.to.slice(1)); else switchView(act.dataset.to); break;
         case 'elcs': openTab('sections'); csOpen = act.dataset.id; fillControls(); break;
         case 'template': {
           const t = TEMPLATES[+act.dataset.i];
@@ -2263,6 +2266,7 @@
           • Press <b>Delete</b> on the preview to remove the selected item<br>
           • Removed items can be brought back from the list below<br>
           • Turn <b>Edit mode</b> off (top bar) to click around the preview like a visitor</p></div>
+        <button type="button" class="btn small" style="width:100%; margin-bottom:14px;" data-act="elpanel" data-panel="sections">+ Add new photos, text or video to the page</button>
         <div id="hiddenList"></div>`;
       hiddenSig = null;
       fillControls();
@@ -2278,10 +2282,18 @@
       </div>`;
     if (i.panel) html += `<button type="button" class="btn ghost small" style="width:100%; margin-bottom:12px;" data-act="elpanel" data-panel="${i.panel}">Open logo settings</button>`;
     if (i.csId) html += `<button type="button" class="btn ghost small" style="width:100%; margin-bottom:12px;" data-act="elcs" data-id="${i.csId}">Edit this section's settings</button>`;
+    const AREA_BTN = {
+      banner:   ['banners', 'Change banner photos & slides', 'Add several photos that slide automatically, each with its own title.'],
+      products: ['products', 'Add or edit your designs', 'Products, photos and prices are managed on the Products page.'],
+      feedback: ['feedback', 'Approve customer feedback', 'Feedback shows here after you approve it.'],
+      footer:   ['@contact', 'Change email, phone & WhatsApp', '']
+    }[i.area];
+    if (AREA_BTN) html += `<div class="area-tip"><button type="button" class="btn small" style="width:100%;" data-act="elgo" data-to="${AREA_BTN[0]}">${AREA_BTN[1]} →</button>${AREA_BTN[2] ? `<p class="hint">${AREA_BTN[2]}</p>` : ''}</div>`;
     if (i.leaf) html += H.group('Text', i.key
       ? H.text('text.' + i.key, 'Text', i.i18n ? 'Visitors using another language see the translation.' : 'Tip: double-click it on the page to type there.', long ? 'area' : '')
       : H.text(p + '.text', 'Text', 'Tip: double-click it on the page to type there.', long ? 'area' : ''));
     if (i.img) html += H.group('Image', H.image(p + '.src', 'Replace image', 'photo', '', i.src || ''));
+    else if (i.tag !== 'svg' && i.area !== 'products') html += H.group('Photo', H.image(p + '.style.bgImage', 'Background photo', 'bg', 'Puts your photo behind this part of the page. Remove it to go back.'));
     if (i.link) html += H.group('Link', H.text(p + '.href', 'Where it goes', 'e.g. #shop, #about, or a full https:// address'));
     html += H.group('Text style',
         H.color(p + '.style.color', 'Text colour', cs.color || '#000000')
@@ -2298,6 +2310,7 @@
       + H.range(p + '.style.borderWidth', 'Border', 0, 12, 1, 0, 'px')
       + H.color(p + '.style.borderColor', 'Border colour', '#000000')
       + H.range(p + '.style.opacity', 'Visibility', 0, 100, 1, 100, '%'));
+    html += `<button type="button" class="btn ghost small" style="width:100%; margin:4px 0 14px;" data-act="elpanel" data-panel="sections">+ Add new photos, text or video to the page</button>`;
     html += '<div id="hiddenList"></div>';
     box.innerHTML = html;
     hiddenSig = null;
